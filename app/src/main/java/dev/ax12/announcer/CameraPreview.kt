@@ -20,8 +20,13 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
+import android.hardware.camera2.CaptureRequest
+import android.view.Gravity
 import android.view.Surface
+import android.view.SurfaceHolder
+import android.view.SurfaceView
 import android.view.TextureView
+import android.widget.FrameLayout
 
 /**
  * Camera2 preview on a TextureView, built for an HDMI-in "camera".
@@ -33,7 +38,7 @@ import android.view.TextureView
  * If your tested Camera2 test app already handles the HDMI source in a special way,
  * paste that part into openCamera() / startSession().
  */
-class CameraPreview(private val activity: Activity, private val view: TextureView) {
+class CameraPreview(private val activity: Activity, private val view: TextureView, private val surfaceView: SurfaceView) {
 
     private val manager = activity.getSystemService(Context.CAMERA_SERVICE) as CameraManager
     private val main = Handler(Looper.getMainLooper())
@@ -46,6 +51,14 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
     private var restartAfterStop = false
     private var bufW = 1920
     private var bufH = 1080
+    @Volatile private var opening = false
+
+    /**
+     * "Video latency lab": show the video on a SurfaceView, like the stock app, instead of the TextureView. The camera then
+     * writes straight into a layer the display hardware composes, with no copy by the GPU. Chosen at the start of the video.
+     */
+    private var useSurface = false
+    private var surfaceArmed = false
 
     @Volatile var lastFrameMs = 0L
         private set
@@ -65,26 +78,72 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
 
     /** How the video is arriving, from the app's side: frame rate and the gaps between frames. */
     fun videoStats(): String {
-        val s = timing.summary(SystemClock.elapsedRealtime())
+        val s = synchronized(timing) { timing.summary(SystemClock.elapsedRealtime()) }
         return String.format(java.util.Locale.US, tr("Video: %.1f frames/s   gap between frames: 95%% under %d ms, worst %d ms (last 5 s)"),
             s.perSecond, s.p95Ms, s.maxMs)
     }
 
-    private val retry = Runnable { if (running) openCamera() }
+    private val retry = Runnable { if (running) reopen() }
 
     init {
         view.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
-                if (running) openCamera()
+                if (running && !useSurface) openCamera()
                 applyTransform()
             }
             override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) { applyTransform() }
             override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean = true
             override fun onSurfaceTextureUpdated(st: SurfaceTexture) {
                 val now = SystemClock.elapsedRealtime()
-                if (lastFrameMs != 0L) timing.add(now, now - lastFrameMs)
-                lastFrameMs = now
+                noteFrame(now)
             }
+        }
+        surfaceView.holder.addCallback(object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) { if (running && useSurface) armSurface() }
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {
+                if (!running || !useSurface) return
+                applyTransform()
+                if (w == bufW && h == bufH && !surfaceArmed) {
+                    surfaceArmed = true
+                    openCamera()
+                }
+            }
+            override fun surfaceDestroyed(holder: SurfaceHolder) { if (useSurface) closeCamera() }
+        })
+    }
+
+    private fun noteFrame(now: Long) {
+        synchronized(timing) {
+            if (lastFrameMs != 0L) timing.add(now, now - lastFrameMs)
+            lastFrameMs = now
+        }
+    }
+
+    /** Which view shows the video; called on the main thread before the camera is opened. */
+    private fun applyMode() {
+        val wanted = Prefs.bool(activity, "latSurface", false)
+        useSurface = wanted
+        surfaceView.visibility = if (wanted) android.view.View.VISIBLE else android.view.View.GONE
+        view.visibility = if (wanted) android.view.View.GONE else android.view.View.VISIBLE
+    }
+
+    /** SurfaceView mode: the camera takes its size from the surface, so the surface is given the stream's size first. */
+    private fun armSurface() {
+        if (!running || !useSurface) return
+        val holder = surfaceView.holder
+        if (!holder.surface.isValid) return                    // surfaceCreated calls this again
+        try {
+            val id = chooseCameraId()
+            if (id != null) chooseSize(id)
+        } catch (e: Exception) { }
+        val f = holder.surfaceFrame
+        if (f.width() == bufW && f.height() == bufH) {
+            if (!surfaceArmed) {
+                surfaceArmed = true
+                openCamera()
+            }
+        } else {
+            holder.setFixedSize(bufW, bufH)                    // surfaceChanged opens the camera
         }
     }
 
@@ -97,7 +156,8 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         running = true
         thread = HandlerThread("camera").also { it.start() }
         handler = Handler(thread!!.looper)
-        if (view.isAvailable) openCamera()
+        applyMode()
+        if (useSurface) armSurface() else if (view.isAvailable) openCamera()
     }
 
     fun stop() {
@@ -136,7 +196,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
     fun barText(): String = tr("Camera {0}  {1}x{2}  \u00B7  {3}", (cameraId ?: tr("Auto")), bufW, bufH, message)
 
     /** One line for the "NO VIDEO" panel. */
-    fun statusLine(): String = tr("Camera {0}   buffer {1}x{2}   rotation {3} {4}   view {5}x{6}\n{7}", (cameraId ?: tr("Auto")), bufW, bufH, rotation, (if (fill) tr("Fill") else tr("Fit")), view.width, view.height, message)
+    fun statusLine(): String = tr("Camera {0}   buffer {1}x{2}   rotation {3} {4}   view {5}x{6}\n{7}", (cameraId ?: tr("Auto")), bufW, bufH, rotation, (if (fill) tr("Fill") else tr("Fit")), view.width, view.height, message) + (if (useSurface) "\n(SurfaceView)" else "")
 
     /** (id, description) of every camera Android shows. Pick the HDMI input here. */
     fun listCameras(): List<Pair<String, String>> {
@@ -160,14 +220,21 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         cameraId = id
         main.removeCallbacks(retry)
         closeCamera()
-        if (running) openCamera()
+        if (running) reopen()
     }
 
     /** Open the camera again with the current settings (the video latency lab switches take effect this way). */
     fun restart() {
         main.removeCallbacks(retry)
         closeCamera()
-        if (running) openCamera()
+        if (running) {
+            applyMode()
+            reopen()
+        }
+    }
+
+    private fun reopen() {
+        if (useSurface) armSurface() else openCamera()
     }
 
     fun toggleFill() {
@@ -186,7 +253,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
 
     @SuppressLint("MissingPermission")
     private fun openCamera() {
-        if (!running || device != null) return
+        if (!running || device != null || opening) return
         if (activity.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             message = tr("Camera permission needed")
             return
@@ -200,8 +267,10 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         try {
             chooseSize(id)
             message = tr("Opening camera {0}...", id)
+            opening = true
             manager.openCamera(id, object : CameraDevice.StateCallback() {
                 override fun onOpened(d: CameraDevice) {
+                    opening = false
                     if (!running) {
                         d.close()
                         return
@@ -210,12 +279,14 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
                     startSession(d)
                 }
                 override fun onDisconnected(d: CameraDevice) {
+                    opening = false
                     d.close()
                     device = null
                     message = tr("Camera disconnected")
                     scheduleRetry()
                 }
                 override fun onError(d: CameraDevice, error: Int) {
+                    opening = false
                     d.close()
                     device = null
                     message = tr("Camera error {0}", error)
@@ -223,20 +294,31 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
                 }
             }, handler)
         } catch (e: Exception) {
+            opening = false
             message = tr("Cannot open camera: {0}", e.message)
             scheduleRetry()
         }
     }
 
     private fun startSession(d: CameraDevice) {
-        val st = view.surfaceTexture
-        if (st == null) {
-            message = tr("No surface yet")
-            scheduleRetry()
-            return
+        val surface: Surface
+        if (useSurface) {
+            surface = surfaceView.holder.surface
+            if (!surface.isValid) {
+                message = tr("No surface yet")
+                scheduleRetry()
+                return
+            }
+        } else {
+            val st = view.surfaceTexture
+            if (st == null) {
+                message = tr("No surface yet")
+                scheduleRetry()
+                return
+            }
+            st.setDefaultBufferSize(bufW, bufH)
+            surface = Surface(st)
         }
-        st.setDefaultBufferSize(bufW, bufH)
-        val surface = Surface(st)
         try {
             val request = createRequest(d)
             request.addTarget(surface)
@@ -248,7 +330,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
                     }
                     session = s
                     try {
-                        s.setRepeatingRequest(request.build(), null, handler)
+                        s.setRepeatingRequest(request.build(), if (useSurface) frameCounter else null, handler)
                         message = tr("Waiting for video...")
                     } catch (e: Exception) {
                         message = tr("Preview failed: {0}", e.message)
@@ -275,6 +357,13 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
      *  - lat720 (in chooseSize): a 1280x720 stream instead of 1920x1080.
      * A setting the camera does not accept is skipped, never an error.
      */
+    /** A SurfaceView gives no "new frame" signal, so the camera's own frame start tells the app that video is arriving. */
+    private val frameCounter = object : CameraCaptureSession.CaptureCallback() {
+        override fun onCaptureStarted(s: CameraCaptureSession, request: CaptureRequest, timestamp: Long, frameNumber: Long) {
+            noteFrame(SystemClock.elapsedRealtime())
+        }
+    }
+
     private fun createRequest(d: CameraDevice): android.hardware.camera2.CaptureRequest.Builder {
         val wantRecord = Prefs.bool(activity, "latRecord", false)
         val request = try {
@@ -332,14 +421,45 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
     }
 
     private fun closeCamera() {
+        surfaceArmed = false
+        opening = false
         try { session?.close() } catch (e: Exception) { }
         session = null
         try { device?.close() } catch (e: Exception) { }
         device = null
     }
 
+    /** The SurfaceView version of the same: the view itself is sized, centred and turned (a SurfaceView has no texture matrix). */
+    private fun applySurfaceLayout() {
+        val parent = surfaceView.parent as? android.view.View ?: return
+        val vw = parent.width.toFloat()
+        val vh = parent.height.toFloat()
+        if (vw == 0f || vh == 0f) return
+        val rot = ((rotation % 360) + 360) % 360
+        val w: Float
+        val h: Float
+        if (fill) {
+            if (rot % 180 == 0) { w = vw; h = vh } else { w = vh; h = vw }
+        } else {
+            val dispW = if (rot % 180 == 0) bufW.toFloat() else bufH.toFloat()
+            val dispH = if (rot % 180 == 0) bufH.toFloat() else bufW.toFloat()
+            val f = minOf(vw / dispW, vh / dispH)
+            w = bufW * f
+            h = bufH * f
+        }
+        val lp = FrameLayout.LayoutParams(w.toInt(), h.toInt(), Gravity.CENTER)
+        if (surfaceView.layoutParams == null || surfaceView.layoutParams.width != lp.width || surfaceView.layoutParams.height != lp.height) {
+            surfaceView.layoutParams = lp
+        }
+        surfaceView.rotation = rot.toFloat()
+    }
+
     /** Rotate the picture, either fitted inside the view or stretched to fill it. */
     fun applyTransform() {
+        if (useSurface) {
+            applySurfaceLayout()
+            return
+        }
         val vw = view.width.toFloat()
         val vh = view.height.toFloat()
         if (vw == 0f || vh == 0f) return

@@ -25,6 +25,7 @@ import android.os.SystemClock
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.SurfaceView
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
@@ -208,7 +209,7 @@ class MainActivity : Activity() {
 
         speaker = Speaker(this)
         speaker.setLanguage(Lang.locale(Lang.speechCode(this)))
-        camera = CameraPreview(this, texture)
+        camera = CameraPreview(this, texture, findViewById<SurfaceView>(R.id.surface))
 
         buildTestPanel()
         menuButton = findViewById(R.id.menuButton)

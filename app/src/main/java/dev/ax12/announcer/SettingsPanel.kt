@@ -736,6 +736,10 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             Prefs.setBool(activity, "lat720", it)
             host.restartVideo()
         }
+        toggle(tr("Show the video on a SurfaceView (like the stock app)"), Prefs.bool(activity, "latSurface", false)) {
+            Prefs.setBool(activity, "latSurface", it)
+            host.restartVideo()
+        }
 
         section(tr("Speech"))
         toggle(tr("Speech on"), host.speechOn()) { host.setSpeechOn(it) }

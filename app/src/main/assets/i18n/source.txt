@@ -767,6 +767,7 @@ Switches to find out what the camera pipeline spends time on. Change one at a ti
 Recording preset (like the stock app)
 Picture processing off (noise reduction, sharpening, 3D noise reduction)
 Smaller video stream (1280x720 instead of 1920x1080)
+Show the video on a SurfaceView (like the stock app)
 Speech on
 Speak a test sentence
 OSD overlays (drawn over the video)

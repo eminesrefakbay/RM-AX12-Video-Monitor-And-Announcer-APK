@@ -1019,3 +1019,4 @@ Switches to find out what the camera pipeline spends time on. Change one at a ti
 Recording preset (like the stock app)	Aufnahme-Voreinstellung (wie die Original-App)
 Picture processing off (noise reduction, sharpening, 3D noise reduction)	Bildverarbeitung aus (Rauschminderung, Schärfung, 3D-Rauschminderung)
 Smaller video stream (1280x720 instead of 1920x1080)	Kleinerer Videostrom (1280x720 statt 1920x1080)
+Show the video on a SurfaceView (like the stock app)	Video auf einer SurfaceView zeigen (wie die Original-App)

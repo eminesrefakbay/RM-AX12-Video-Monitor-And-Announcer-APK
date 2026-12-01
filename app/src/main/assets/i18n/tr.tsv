@@ -1019,3 +1019,4 @@ Switches to find out what the camera pipeline spends time on. Change one at a ti
 Recording preset (like the stock app)	Kayıt ön ayarı (orijinal uygulama gibi)
 Picture processing off (noise reduction, sharpening, 3D noise reduction)	Görüntü işleme kapalı (gürültü azaltma, keskinleştirme, 3B gürültü azaltma)
 Smaller video stream (1280x720 instead of 1920x1080)	Daha küçük video akışı (1920x1080 yerine 1280x720)
+Show the video on a SurfaceView (like the stock app)	Videoyu SurfaceView üzerinde göster (orijinal uygulama gibi)
