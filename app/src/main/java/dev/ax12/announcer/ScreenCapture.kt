@@ -11,12 +11,17 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
 import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import android.view.PixelCopy
+import android.view.SurfaceView
+import android.view.View
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -25,7 +30,11 @@ import java.util.Date
 import java.util.Locale
 
 object ScreenCapture {
-    fun captureAndSave(activity: Activity, onSaved: () -> Unit, onFailure: () -> Unit) {
+    /**
+     * [video]: the SurfaceView of the video lab path, when it is the one showing the video. A copy of the window does not hold a
+     * SurfaceView's picture (the window has a transparent hole there), so the picture is copied on its own and put under the window.
+     */
+    fun captureAndSave(activity: Activity, onSaved: () -> Unit, onFailure: () -> Unit, video: SurfaceView? = null) {
         val decor = activity.window.decorView
         val width = decor.width
         val height = decor.height
@@ -39,7 +48,7 @@ object ScreenCapture {
                 activity.window,
                 bitmap,
                 PixelCopy.OnPixelCopyFinishedListener { result ->
-                    if (result == PixelCopy.SUCCESS) saveAsync(activity.applicationContext, bitmap, onSaved, onFailure)
+                    if (result == PixelCopy.SUCCESS) withVideo(activity, bitmap, video, onSaved, onFailure)
                     else {
                         bitmap.recycle()
                         onFailure()
@@ -50,6 +59,53 @@ object ScreenCapture {
         } else {
             decor.draw(Canvas(bitmap))
             saveAsync(activity.applicationContext, bitmap, onSaved, onFailure)
+        }
+    }
+
+    /** Put the SurfaceView's picture under the window copy, then save. If the picture cannot be copied, the window alone is saved. */
+    private fun withVideo(activity: Activity, window: Bitmap, video: SurfaceView?, onSaved: () -> Unit, onFailure: () -> Unit) {
+        val context = activity.applicationContext
+        if (video == null || video.visibility != View.VISIBLE || !video.holder.surface.isValid || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            saveAsync(context, window, onSaved, onFailure)
+            return
+        }
+        val frame = video.holder.surfaceFrame
+        if (frame.width() <= 0 || frame.height() <= 0) {
+            saveAsync(context, window, onSaved, onFailure)
+            return
+        }
+        val picture = Bitmap.createBitmap(frame.width(), frame.height(), Bitmap.Config.ARGB_8888)
+        try {
+            PixelCopy.request(video, picture, PixelCopy.OnPixelCopyFinishedListener { result ->
+                if (result != PixelCopy.SUCCESS) {
+                    Diagnostics.event("screenshot", "the video picture could not be copied (code $result); saved without it", "warn")
+                    picture.recycle()
+                    saveAsync(context, window, onSaved, onFailure)
+                    return@OnPixelCopyFinishedListener
+                }
+                val out = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(out)
+                canvas.drawColor(Color.BLACK)
+                // The view is sized, centred and turned in place (CameraPreview.applySurfaceLayout): do the same to the picture.
+                val parent = video.parent as? View
+                val ox = if (parent != null) IntArray(2).also { parent.getLocationInWindow(it) }[0].toFloat() else 0f
+                val oy = if (parent != null) IntArray(2).also { parent.getLocationInWindow(it) }[1].toFloat() else 0f
+                val cx = ox + video.left + video.width / 2f
+                val cy = oy + video.top + video.height / 2f
+                val m = Matrix()
+                m.postScale(video.width.toFloat() / picture.width, video.height.toFloat() / picture.height)
+                m.postTranslate(cx - video.width / 2f, cy - video.height / 2f)
+                m.postRotate(video.rotation, cx, cy)
+                canvas.drawBitmap(picture, m, Paint(Paint.FILTER_BITMAP_FLAG))
+                canvas.drawBitmap(window, 0f, 0f, null)
+                picture.recycle()
+                window.recycle()
+                saveAsync(context, out, onSaved, onFailure)
+            }, Handler(Looper.getMainLooper()))
+        } catch (e: Exception) {
+            Diagnostics.event("screenshot", "the video picture could not be copied: " + e.javaClass.simpleName, "warn")
+            picture.recycle()
+            saveAsync(context, window, onSaved, onFailure)
         }
     }
 

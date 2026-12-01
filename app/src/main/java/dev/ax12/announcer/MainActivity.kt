@@ -661,7 +661,8 @@ class MainActivity : Activity() {
             onFailure = {
                 screenshotPending = false
                 Toasts.make(this, tr("Couldn't save the screenshot. Check storage permission and available space."), Toast.LENGTH_LONG).show()
-            }
+            },
+            video = findViewById<SurfaceView>(R.id.surface)
         )
     }
 
