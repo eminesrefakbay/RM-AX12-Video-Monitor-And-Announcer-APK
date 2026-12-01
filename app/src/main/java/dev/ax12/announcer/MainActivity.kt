@@ -1069,6 +1069,7 @@ class MainActivity : Activity() {
         override fun rotateVideo() = camera.rotateNext()
         override fun fill(): Boolean = camera.fill
         override fun toggleFill() = camera.toggleFill()
+        override fun restartVideo() = camera.restart()
         override fun speechOn(): Boolean = !speaker.muted
         override fun setSpeechOn(on: Boolean) { speaker.muted = !on }
         override fun speakTest() {

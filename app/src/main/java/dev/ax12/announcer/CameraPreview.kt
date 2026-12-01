@@ -163,6 +163,13 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         if (running) openCamera()
     }
 
+    /** Open the camera again with the current settings (the video latency lab switches take effect this way). */
+    fun restart() {
+        main.removeCallbacks(retry)
+        closeCamera()
+        if (running) openCamera()
+    }
+
     fun toggleFill() {
         fill = !fill
         Prefs.setFill(activity, fill)
@@ -231,7 +238,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         st.setDefaultBufferSize(bufW, bufH)
         val surface = Surface(st)
         try {
-            val request = d.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
+            val request = createRequest(d)
             request.addTarget(surface)
             d.createCaptureSession(listOf(surface), object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(s: CameraCaptureSession) {
@@ -260,6 +267,32 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         main.post { applyTransform() }
     }
 
+    /**
+     * The capture request. The "video latency lab" switches in Settings > Video change it, to find out what the AX12's camera
+     * pipeline spends time on. All three are off by default, so the normal behavior is the plain preview request.
+     *  - latRecord: the video-recording preset (the stock app uses it) instead of the preview preset;
+     *  - latQuiet: no noise reduction, no edge enhancement and no MediaTek 3D noise reduction (an HDMI picture is clean already);
+     *  - lat720 (in chooseSize): a 1280x720 stream instead of 1920x1080.
+     * A setting the camera does not accept is skipped, never an error.
+     */
+    private fun createRequest(d: CameraDevice): android.hardware.camera2.CaptureRequest.Builder {
+        val wantRecord = Prefs.bool(activity, "latRecord", false)
+        val request = try {
+            d.createCaptureRequest(if (wantRecord) CameraDevice.TEMPLATE_RECORD else CameraDevice.TEMPLATE_PREVIEW)
+        } catch (e: Exception) {
+            d.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
+        }
+        if (Prefs.bool(activity, "latQuiet", false)) {
+            try { request.set(android.hardware.camera2.CaptureRequest.NOISE_REDUCTION_MODE, android.hardware.camera2.CaptureRequest.NOISE_REDUCTION_MODE_OFF) } catch (e: Exception) { }
+            try { request.set(android.hardware.camera2.CaptureRequest.EDGE_MODE, android.hardware.camera2.CaptureRequest.EDGE_MODE_OFF) } catch (e: Exception) { }
+            try {
+                val nr3d = android.hardware.camera2.CaptureRequest.Key<Int>("com.mediatek.nrfeature.3dnrmode", Int::class.javaObjectType)
+                request.set(nr3d, 0)
+            } catch (e: Exception) { }
+        }
+        return request
+    }
+
     private fun chooseCameraId(): String? {
         val ids = manager.cameraIdList
         val saved = cameraId
@@ -278,9 +311,11 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         if (sizes != null && sizes.isNotEmpty()) {
             var best = sizes[0]
             var bestArea = -1L
+            val maxW = if (Prefs.bool(activity, "lat720", false)) 1280 else 1920
+            val maxH = if (Prefs.bool(activity, "lat720", false)) 720 else 1080
             for (s in sizes) {
                 val area = s.width.toLong() * s.height
-                if (s.width <= 1920 && s.height <= 1080 && area > bestArea) {
+                if (s.width <= maxW && s.height <= maxH && area > bestArea) {
                     best = s
                     bestArea = area
                 }
