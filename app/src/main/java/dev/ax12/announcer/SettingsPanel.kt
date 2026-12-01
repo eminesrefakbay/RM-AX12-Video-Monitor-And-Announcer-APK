@@ -897,10 +897,8 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         toggle(tr("Show the variables panel (every value the radio sends)"), host.variablesOn()) { host.setVariablesOn(it) }
         toggle(tr("Test channels: sliders instead of the radio"), host.testChannelsOn()) { host.setTestChannelsOn(it) }
         action(tr("Show the start-up timings of the last launches...")) { host.showStartupTimings() }
-        if (SdkLink.CHOOSABLE) {   // hidden: the named port fails on later starts (see CHANGELOG)
-            valueRow(tr("Radio serial link (port)"), host.sdkLinkLabel()) { host.cycleSdkLink(); refresh() }
-            note(tr("The port ttyS0 is the radio's own serial port (921600 baud, the rate of the radio's own link; the baud setting in RadioMaster's app is for the ELRS module). Naming it lets the SDK open it at once instead of scanning for it (about 12 s), but in the first tests the radio configuration then did not load, so Automatic is the default. A change applies the next time the app starts: close it from the menu and open it again."))
-        }
+        valueRow(tr("Radio serial link (port)"), host.sdkLinkLabel()) { host.cycleSdkLink(); refresh() }
+        note(tr("The port ttyS0 is the radio's own serial port (921600 baud, the rate of the radio's own link; the baud setting in RadioMaster's app is for the ELRS module). Naming it lets the SDK open it at once instead of scanning for it (about 12 s), but in the first tests the radio configuration then did not load, so Automatic is the default. A change applies the next time the app starts: close it from the menu and open it again."))
         note(tr("The radio link starts on a background thread and keeps running while the app's own screens, file pickers and rebuilds come and go; it stops when you leave the app. The SDK itself needs about 12 seconds to open the radio's serial port; the timings show where the time goes."))
         note(tr("Close Settings to see the panels over the video."))
     }
