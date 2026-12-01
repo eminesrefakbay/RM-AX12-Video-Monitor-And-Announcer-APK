@@ -543,12 +543,13 @@ screen. If you capture logcat with PowerShell's `>`, the file is UTF-16; use `| 
 * **Capitals and spelling.** Every text starts with a capital letter (option values, column headings, error lines, hints, captions);
   no text is half in capitals and half not; one spelling (American) everywhere; one product name and one tagline on the splash and the
   About page. The all-capitals HUD labels (SPEED, READY, ...) are on purpose. A test checks all of this, in English, German and Turkish.
-* **Settings are tabs, with a search.** *Settings* has a rail of eight tabs on the left (General, Aircraft and flight, Video and overlays,
-  Dashboard, Antenna tracker, Flight logs, Rules and backup, System) and the rows of the open tab on the right. The search field in the
+* **Settings are tabs, with a search.** *Settings* has a rail of nine tabs on the left (General, Aircraft and flight, Video and overlays,
+  Dashboard, Antenna tracker, Flight logs, Rules and backup, System, Expert settings) and the rows of the open tab on the right. The search field in the
   title bar finds a setting by its words in every tab: capitals and accents do not matter ("istatistik" finds "İstatistik"), every word has to
   be in the label, and the results are the real rows, listed under their tab and heading, so a switch works right there. Tapping a tab
   clears the search. General opens first, and its first heading is written in four languages on purpose, so the language can always be found.
-  The two Diagnostics groups of earlier versions are one section of System.
+  The two Diagnostics groups of earlier versions are one section of System. **Expert settings** (last tab, with a warning) holds the test
+  options: the radio serial link (port), the video latency lab, the variables panel and the test channels, with one button that puts them all back.
 * **Icons** in the MENU and in the Settings groups. They are described in a small text file (`app/src/main/assets/icons.txt`), so they
   can be changed or extended without touching the code.
 * **Soft fades.** Cards fade in and out instead of popping; the MENU fades in.

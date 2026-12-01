@@ -2,13 +2,11 @@
 
 ## 1.17.6
 
-The app now uses the new RadioMaster SDK (Flyshark's `rmAxSdk`, commit of 27 Nov 2026), whose `initialize()` takes the serial port and the baud rate. Settings > System has a new row,
-Radio serial link: Automatic (the default: the SDK scans for the port, as before), or ttyS0 at 921600 (the radio's own link rate; the other baud rates in RadioMaster's app are for the ELRS module, and in tests the SDK ignored the baud argument). The named-port choice is experimental: on the first test the port opened at once but the radio configuration did not load (the connecting badge kept counting and roll and yaw were swapped), so Automatic stays the default until RadioMaster confirms how the new initialize() is meant to be used.
-With a named port the first request for the radio's configuration now waits until the SDK reports the radio link as recovered (about 2 s after start, or 15 s at most). In the first test the request sent at start seemed to stay pending for ever (every later one was refused with `conflict 6`).
-Naming the port should remove the roughly 12 second wait at start, which was the SDK scanning for the port (to be confirmed on the radio). A change applies the next time the app starts.
+The app now uses the new RadioMaster SDK (Flyshark's `rmAxSdk`, commit of 27 Nov 2026), whose `initialize()` takes the serial port and the baud rate. The app still starts it in Automatic mode (the SDK scans for the port, about 12 s), because a named port (`ttyS0` at 921600, the radio's own link rate) does not work reliably: it connects in about 4 s on the first start after a boot, but on later starts the SDK stays silent and the radio configuration never loads (traces: the SDK writes nothing and every request is refused with `conflict 6`). The stock app, by contrast, writes its keep-alive 1.5 ms after opening the port on every start and the radio answers within about 140 ms, so the radio is fine and the SDK's named-port path is the cause. The port choice stays available as an experiment, in Settings > Expert settings > Radio serial link, and Automatic is the default. The baud setting in RadioMaster's app is for the ELRS module, not for the radio's own link.
 The SDK now comes with a licence file (RadioMaster: use, copy, distribute and redistribute the binaries and headers, commercial or not); the README, the third-party notices and the About page say so,
 and the About page shows its text. The build takes the SDK from `flyshark2024/rmAxSdk` and uses its dated library `librmAxSdk1.20261127.so` under the name `librmAxSdk1.so`; the build fails if
 that library lacks the new `initialize()`.
+New last tab in Settings, Expert settings, with a warning: the radio serial link (port), the video latency lab (recording preset, picture processing off, a 1280x720 stream, a SurfaceView), the variables panel and the test channels, plus one button that switches them all back to normal. The variables panel and the test channels moved there from System > Diagnostics. All lab switches are off by default. With the SurfaceView on, screenshots now include the video.
 
 ## 1.17.5
 

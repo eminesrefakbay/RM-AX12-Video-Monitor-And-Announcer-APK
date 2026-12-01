@@ -208,7 +208,7 @@ interface SettingsHost {
 
 /**
  * The settings screen: everything that is not a daily action. A rail of tabs on the left (General, Aircraft and flight, Video and overlays,
- * Dashboard, Antenna tracker, Flight logs, Rules and backup, System), the rows of the chosen tab on the right, and a search field in the
+ * Dashboard, Antenna tracker, Flight logs, Rules and backup, System, and the Expert settings with a warning), the rows of the chosen tab on the right, and a search field in the
  * title bar that finds a setting by its words in every tab. It opens over the video from MENU > Settings.
  */
 class SettingsPanel(private val activity: Activity, private val host: SettingsHost) {
@@ -448,6 +448,37 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         }
     }
 
+    /** A boxed warning with an amber edge and a title; marked as a note, so the search skips it. */
+    private fun warning(title: String, text: String) {
+        val box = LinearLayout(activity)
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(dp(12), dp(12), dp(12), dp(12))
+        val bg = GradientDrawable()
+        bg.setColor(Sunlight.c(0x33FFB300))
+        bg.setStroke((2f * activity.resources.displayMetrics.density).toInt(), Sunlight.c(CardStyle.WARN))
+        box.background = bg
+        box.tag = NOTE_TAG
+        val h = TextView(activity)
+        h.text = title
+        h.textSize = 16f
+        h.setTypeface(null, Typeface.BOLD)
+        h.setTextColor(Sunlight.c(CardStyle.WARN))
+        h.compoundDrawablePadding = dp(8)
+        h.gravity = Gravity.CENTER_VERTICAL
+        h.setCompoundDrawablesRelativeWithIntrinsicBounds(Icons.drawable(activity, "warn_critical", Sunlight.c(CardStyle.WARN), 24), null, null, null)
+        box.addView(h)
+        val t = TextView(activity)
+        t.text = text
+        t.textSize = 13f
+        t.setTextColor(Sunlight.c(Color.WHITE))
+        t.setPadding(0, dp(8), 0, 0)
+        box.addView(t)
+        target.addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).also {
+            it.topMargin = dp(4)
+            it.bottomMargin = dp(8)
+        })
+    }
+
     private fun note(text: String) {
         val t = TextView(activity)
         t.text = text
@@ -484,7 +515,8 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         Tab("system", tr("System"), "diagnostics", listOf(
             Part(tr("Diagnostics")) { diagnosticsContent() },
             Part(tr("Updates")) { updatesContent() },
-            Part(tr("About")) { aboutContent() })))
+            Part(tr("About")) { aboutContent() })),
+        Tab("expert", tr("Expert settings"), "warn_critical", listOf(Part(null) { expertContent() })))
 
     private fun selectTab(id: String) {
         selectedTab = id
@@ -722,25 +754,6 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             refresh()
         }
 
-        section(tr("Video latency lab (test)"))
-        note(tr("Switches to find out what the camera pipeline spends time on. Change one at a time and measure the delay with the stopwatch method. The video restarts when you change one. All off is the normal behavior."))
-        toggle(tr("Recording preset (like the stock app)"), Prefs.bool(activity, "latRecord", false)) {
-            Prefs.setBool(activity, "latRecord", it)
-            host.restartVideo()
-        }
-        toggle(tr("Picture processing off (noise reduction, sharpening, 3D noise reduction)"), Prefs.bool(activity, "latQuiet", false)) {
-            Prefs.setBool(activity, "latQuiet", it)
-            host.restartVideo()
-        }
-        toggle(tr("Smaller video stream (1280x720 instead of 1920x1080)"), Prefs.bool(activity, "lat720", false)) {
-            Prefs.setBool(activity, "lat720", it)
-            host.restartVideo()
-        }
-        toggle(tr("Show the video on a SurfaceView (like the stock app)"), Prefs.bool(activity, "latSurface", false)) {
-            Prefs.setBool(activity, "latSurface", it)
-            host.restartVideo()
-        }
-
         section(tr("Speech"))
         toggle(tr("Speech on"), host.speechOn()) { host.setSpeechOn(it) }
         action(tr("Speak a test sentence")) { host.speakTest() }
@@ -898,13 +911,8 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
     private fun diagnosticsContent() {
         note(tr("If something goes wrong, this page collects what a bug report needs: versions, the device, the state of the radio link and its start-up timing, a digest of the settings and the last events. It holds no GPS positions, no aircraft or pack names and nothing personal. Read it before you send it."))
         action(tr("Diagnostics and bug report...")) { host.openDiagnostics() }
-        toggle(tr("Show the variables panel (every value the radio sends)"), host.variablesOn()) { host.setVariablesOn(it) }
-        toggle(tr("Test channels: sliders instead of the radio"), host.testChannelsOn()) { host.setTestChannelsOn(it) }
         action(tr("Show the start-up timings of the last launches...")) { host.showStartupTimings() }
-        valueRow(tr("Radio serial link (port)"), host.sdkLinkLabel()) { host.cycleSdkLink(); refresh() }
-        note(tr("The port ttyS0 is the radio's own serial port (921600 baud, the rate of the radio's own link; the baud setting in RadioMaster's app is for the ELRS module). Naming it lets the SDK open it at once instead of scanning for it (about 12 s), but in the first tests the radio configuration then did not load, so Automatic is the default. A change applies the next time the app starts: close it from the menu and open it again."))
         note(tr("The radio link starts on a background thread and keeps running while the app's own screens, file pickers and rebuilds come and go; it stops when you leave the app. The SDK itself needs about 12 seconds to open the radio's serial port; the timings show where the time goes."))
-        note(tr("Close Settings to see the panels over the video."))
     }
 
     private fun updatesContent() {
@@ -922,6 +930,54 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         note(host.about())
         action(tr("Show the welcome guide...")) { host.openGuide() }
         action(tr("About AX-HUD, licenses and thanks...")) { host.openAbout() }
+    }
+
+    /**
+     * The expert settings: switches for testing and for finding faults, kept apart from the everyday settings behind a warning.
+     * Everything here is off or Automatic by default, and one button puts it all back.
+     */
+    private fun expertContent() {
+        warning(tr("Expert settings"), tr("These switches are for testing and for finding faults. They can change how the video, the radio link and the app behave, and some were made for one test only. Change one at a time, remember what it was, and never change them during a flight. If something stops working, switch it back, or use the button at the bottom."))
+
+        section(tr("Radio link"))
+        valueRow(tr("Radio serial link (port)"), host.sdkLinkLabel()) { host.cycleSdkLink(); refresh() }
+        note(tr("The port ttyS0 is the radio's own serial port (921600 baud, the rate of the radio's own link; the baud setting in RadioMaster's app is for the ELRS module). Naming it lets the SDK open it at once instead of scanning for it (about 12 s), but in the first tests the radio configuration did not load on later starts, so Automatic is the default. A change applies the next time the app starts: close it from the menu and open it again."))
+
+        section(tr("Video latency lab (test)"))
+        note(tr("Switches to find out what the camera pipeline spends time on. Change one at a time and measure the delay with the stopwatch method. The video restarts when you change one. All off is the normal behavior."))
+        toggle(tr("Recording preset (like the stock app)"), Prefs.bool(activity, "latRecord", false)) {
+            Prefs.setBool(activity, "latRecord", it)
+            host.restartVideo()
+        }
+        toggle(tr("Picture processing off (noise reduction, sharpening, 3D noise reduction)"), Prefs.bool(activity, "latQuiet", false)) {
+            Prefs.setBool(activity, "latQuiet", it)
+            host.restartVideo()
+        }
+        toggle(tr("Smaller video stream (1280x720 instead of 1920x1080)"), Prefs.bool(activity, "lat720", false)) {
+            Prefs.setBool(activity, "lat720", it)
+            host.restartVideo()
+        }
+        toggle(tr("Show the video on a SurfaceView (like the stock app)"), Prefs.bool(activity, "latSurface", false)) {
+            Prefs.setBool(activity, "latSurface", it)
+            host.restartVideo()
+        }
+
+        section(tr("Test tools"))
+        toggle(tr("Show the variables panel (every value the radio sends)"), host.variablesOn()) { host.setVariablesOn(it) }
+        toggle(tr("Test channels: sliders instead of the radio"), host.testChannelsOn()) { host.setTestChannelsOn(it) }
+        note(tr("Close Settings to see the panels over the video."))
+
+        section(tr("Back to normal"))
+        action(tr("Switch all expert settings back to normal")) {
+            confirm(tr("Switch every expert setting back to its normal value? The video restarts; the serial link choice applies the next time the app starts."), tr("Switch back")) {
+                Prefs.setInt(activity, "sdkLink", SdkLink.DEFAULT)
+                for (k in arrayOf("latRecord", "latQuiet", "lat720", "latSurface")) Prefs.setBool(activity, k, false)
+                host.setVariablesOn(false)
+                host.setTestChannelsOn(false)
+                host.restartVideo()
+                refresh()
+            }
+        }
     }
 
     private companion object {

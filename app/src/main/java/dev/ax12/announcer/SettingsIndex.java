@@ -19,7 +19,7 @@ public final class SettingsIndex {
     private SettingsIndex() {}
 
     /** The tabs of the Settings screen, in the order of the rail. */
-    public static final String[] TAB_IDS = {"general", "flight", "video", "dashboard", "tracker", "logs", "rules", "system"};
+    public static final String[] TAB_IDS = {"general", "flight", "video", "dashboard", "tracker", "logs", "rules", "system", "expert"};
 
     /** The blocks of rows (the old groups; the two Diagnostics groups are one now) and the tab that holds each. */
     private static final String[][] GROUP_TAB = {
@@ -30,7 +30,8 @@ public final class SettingsIndex {
         {"tracker", "tracker"},
         {"logs", "logs"},
         {"rules", "rules"},
-        {"diagnostics", "system"}, {"updates", "system"}, {"about", "system"}};
+        {"diagnostics", "system"}, {"updates", "system"}, {"about", "system"},
+        {"expert", "expert"}};
 
     public static List<String> groupIds() {
         List<String> r = new ArrayList<String>();

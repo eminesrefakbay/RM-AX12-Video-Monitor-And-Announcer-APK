@@ -1011,12 +1011,20 @@ Never	从不
 Radio serial link (port)	遥控器串口连接（串口名）
 Automatic (scan)	自动（搜索）
 (applies at the next start)	（下次启动时生效）
-The SDK could not open the radio's serial link. Try another choice under Settings > System > Radio serial link, then close the app and open it again (see README: serial lock)	SDK 无法打开遥控器的串口连接。请在 设置 > 系统 > 遥控器串口连接 中试另一个选项，然后关闭应用并重新打开（见 README：serial lock）
+The SDK could not open the radio's serial link. Try another choice under Settings > Expert settings > Radio serial link, then close the app and open it again (see README: serial lock)	SDK 无法打开遥控器的串口连接。请在 设置 > 系统 > 遥控器串口连接 中试另一个选项，然后关闭应用并重新打开（见 README：serial lock）
 Reads the radio's channels and telemetry. Its libraries are included in the app, as RadioMaster's manual describes for app developers. Its repository has a license file that allows using, copying and redistributing the SDK binaries and headers for commercial and non-commercial applications (see the notice in the README). Thank you, RadioMaster, for publishing it.	读取遥控器的通道和遥测数据。其库文件已包含在应用中, 与 RadioMaster 手册对应用开发者的说明一致。其仓库有一份许可证文件, 允许在任何应用中使用、复制和再分发 SDK 的二进制文件和头文件 (见 README 中的说明)。感谢 RadioMaster 公开发布。
-The port ttyS0 is the radio's own serial port (921600 baud, the rate of the radio's own link; the baud setting in RadioMaster's app is for the ELRS module). Naming it lets the SDK open it at once instead of scanning for it (about 12 s), but in the first tests the radio configuration then did not load, so Automatic is the default. A change applies the next time the app starts: close it from the menu and open it again.	ttyS0 是遥控器自己的串口（921600 波特率，即遥控器自身链路的速率；RadioMaster 应用中的波特率设置用于 ELRS 模块）。指定它后，SDK 会立即打开该串口，而不必搜索（约 12 秒），然而最初测试时遥控器配置没有加载，因此默认为自动。更改在应用下次启动时生效：请从菜单中关闭后重新打开。
 Video latency lab (test)	视频时间差测试（实验）
 Switches to find out what the camera pipeline spends time on. Change one at a time and measure the delay with the stopwatch method. The video restarts when you change one. All off is the normal behavior.	用于查明摄像头管线把时间花在哪里的开关。一次只改一个，并用秒表法测量时间差。每次更改后视频会重新启动。全部关闭即为正常行为。
 Recording preset (like the stock app)	录像预设（与原装应用相同）
 Picture processing off (noise reduction, sharpening, 3D noise reduction)	关闭画面加工（降噪、3D降噪）
 Smaller video stream (1280x720 instead of 1920x1080)	较小的视频流（1280x720，而不是1920x1080）
 Show the video on a SurfaceView (like the stock app)	在SurfaceView上显示视频（与原装应用相同）
+Expert settings	高级设置
+These switches are for testing and for finding faults. They can change how the video, the radio link and the app behave, and some were made for one test only. Change one at a time, remember what it was, and never change them during a flight. If something stops working, switch it back, or use the button at the bottom.	这些开关用于测试和排查问题。它们会改变视频、遥控器连接和应用的行为，有些只为一次测试而做。每次只改一个，记得原来的值，飞行时绝不要改。如果有东西不能用了，请改回来，或使用最下面的按钮。
+Radio link	遥控器连接
+The port ttyS0 is the radio's own serial port (921600 baud, the rate of the radio's own link; the baud setting in RadioMaster's app is for the ELRS module). Naming it lets the SDK open it at once instead of scanning for it (about 12 s), but in the first tests the radio configuration did not load on later starts, so Automatic is the default. A change applies the next time the app starts: close it from the menu and open it again.	串口 ttyS0 是遥控器自己的串口（921600 波特，遥控器自身连接的速率；RadioMaster 应用里的波特设置是给 ELRS 模块用的）。指定串口后，SDK 会立即打开它，而不用扫描（约 12 秒），不过在最初的测试中，之后再启动时遥控器配置没有加载，所以默认是自动。更改在应用下次启动时生效：从菜单关闭后再打开。
+Test tools	测试工具
+Back to normal	恢复正常
+Switch all expert settings back to normal	将所有高级设置恢复正常
+Switch every expert setting back to its normal value? The video restarts; the serial link choice applies the next time the app starts.	把每个高级设置都恢复为正常值吗？视频会重新启动；串口连接的选择在应用下次启动时生效。
+Switch back	恢复

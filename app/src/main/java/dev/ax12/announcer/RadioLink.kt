@@ -69,7 +69,7 @@ class AxSdkRadioLink(private val context: Context) : RadioLink {
         return when (code) {
             0, 1 -> null
             2 -> tr("SDK worker thread failed to start")
-            3 -> tr("The SDK could not open the radio's serial link. Try another choice under Settings > System > Radio serial link, then close the app and open it again (see README: serial lock)")
+            3 -> tr("The SDK could not open the radio's serial link. Try another choice under Settings > Expert settings > Radio serial link, then close the app and open it again (see README: serial lock)")
             else -> tr("SDK start failed (code {0})", code)
         }
     }

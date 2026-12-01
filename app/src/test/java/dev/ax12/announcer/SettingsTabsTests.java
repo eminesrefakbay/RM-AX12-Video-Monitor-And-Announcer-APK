@@ -19,9 +19,9 @@ public class SettingsTabsTests {
     public static void main(String[] args) throws Exception {
         // ---------- the structure ----------
         String[] tabs = SettingsIndex.TAB_IDS;
-        check(tabs.length == 8 && tabs[0].equals("general") && tabs[7].equals("system"), "eight tabs, General first and System last");
+        check(tabs.length == 9 && tabs[0].equals("general") && tabs[7].equals("system") && tabs[8].equals("expert"), "nine tabs, General first, System next to last and the Expert settings last");
         List<String> groups = SettingsIndex.groupIds();
-        check(groups.size() == 13, "thirteen blocks of rows (the two Diagnostics groups are one now): " + groups.size());
+        check(groups.size() == 14, "fourteen blocks of rows (the two Diagnostics groups are one now): " + groups.size());
         boolean mapped = true, unique = true;
         for (String g : groups) { String t = SettingsIndex.tabOf(g); boolean ok = false; for (String x : tabs) if (x.equals(t)) ok = true; if (!ok) mapped = false; if (groups.indexOf(g) != groups.lastIndexOf(g)) unique = false; }
         check(mapped && unique, "every block belongs to a tab, once");
@@ -49,7 +49,7 @@ public class SettingsTabsTests {
         at[tabs.length] = sp.indexOf("private fun selectTab(");
         boolean inOrder = true;
         for (int i = 0; i < tabs.length; i++) if (at[i] < 0 || at[i + 1] <= at[i]) inOrder = false;
-        check(inOrder, "the panel declares the eight tabs, in the order of the rail");
+        check(inOrder, "the panel declares the nine tabs, in the order of the rail");
         boolean placed = true;
         for (String g : groups) {
             int fn = sp.indexOf("private fun " + g + "Content()");
@@ -62,7 +62,18 @@ public class SettingsTabsTests {
         check(!sp.contains("openGroup") && !sp.contains("group(\"") && !sp.contains("chevron_down"), "the accordion is gone");
         int dg = sp.indexOf("private fun diagnosticsContent()");
         String diagBody = dg > 0 ? sp.substring(dg, sp.indexOf("private fun updatesContent()")) : "";
-        check(diagBody.contains("host.openDiagnostics()") && diagBody.contains("host.variablesOn()") && diagBody.contains("host.testChannelsOn()") && diagBody.contains("host.showStartupTimings()"), "the merged Diagnostics section holds the bug report and the tools");
+        check(diagBody.contains("host.openDiagnostics()") && diagBody.contains("host.showStartupTimings()") && !diagBody.contains("host.testChannelsOn()") && !diagBody.contains("sdkLinkLabel()"), "the Diagnostics section holds the bug report and the timings; the test switches moved to the Expert settings");
+        int ex = sp.indexOf("private fun expertContent()");
+        String expBody = ex > 0 ? sp.substring(ex, sp.indexOf("private companion object")) : "";
+        check(expBody.indexOf("warning(") > 0 && expBody.indexOf("warning(") < expBody.indexOf("section(") && expBody.indexOf("warning(") < expBody.indexOf("host.cycleSdkLink()"), "the Expert settings open with the warning, before any switch");
+        check(expBody.contains("host.cycleSdkLink()") && expBody.contains("\"latRecord\"") && expBody.contains("\"latQuiet\"") && expBody.contains("\"lat720\"") && expBody.contains("\"latSurface\"") && expBody.contains("host.variablesOn()") && expBody.contains("host.testChannelsOn()"), "the port, the video latency lab and the test tools live in the Expert settings");
+        check(expBody.contains("Prefs.setInt(activity, \"sdkLink\", SdkLink.DEFAULT)") && expBody.contains("host.setVariablesOn(false)") && expBody.contains("host.setTestChannelsOn(false)") && expBody.contains("confirm("), "one button, after a question, puts every expert setting back to normal");
+        int vc = sp.indexOf("private fun videoContent()");
+        String vidBody = vc > 0 ? sp.substring(vc, sp.indexOf("private fun overlaysContent()")) : "";
+        check(!vidBody.contains("latRecord") && !vidBody.contains("latSurface") && vidBody.contains("host.chooseCamera()"), "the Video section keeps the everyday rows only");
+        check(sp.contains("private fun warning(title: String, text: String)") && sp.contains("box.tag = NOTE_TAG") && sp.contains("Tab(\"expert\", tr(\"Expert settings\"), \"warn_critical\""), "the warning is a marked box, so the search skips it, and the tab has the warning icon");
+        String rl = read(KT + "RadioLink.kt");
+        check(!read(KT + "SdkLink.java").contains("CHOOSABLE") && !rl.contains("CHOOSABLE") && rl.contains("Prefs.int(context, \"sdkLink\", SdkLink.DEFAULT)") && rl.contains("Settings > Expert settings > Radio serial link"), "the port choice is live again, in the Expert settings, and the error message names that place");
         check(sp.contains("private var selectedTab = \"general\"") && sp.contains("Part(\"Language / Dil / Sprache / \\u8BED\\u8A00\")"), "General opens first and still has the language heading in four languages");
         check(sp.contains("const val SECTION_TAG") && sp.contains("t.tag = SECTION_TAG") && sp.contains("t.tag = NOTE_TAG") && sp.contains("row.tag = INDENT_TAG"), "headings, notes and indented rows are marked for the search");
         int lo = sp.indexOf("private fun labelOf("); String lab = lo > 0 ? sp.substring(lo, lo + 520) : "";
