@@ -886,6 +886,8 @@ Show the video on a SurfaceView (like the stock app)
 Video recording (test)
 Records the camera's picture to a file in the flight log folder. The recorder is a second stream of the camera, so measure the video delay with it on and off before you trust it in flight. Off is the normal behavior. The video is the clean camera picture; the instruments are drawn again from the log when you replay the flight.
 Recording
+Recording turn
+Turns the recorded picture in steps of 90 degrees if a player shows it sideways. It is added to the Rotate video setting. A new recording shows the change.
 While armed: a recording starts when the aircraft arms and ends when it disarms. Record button: a round button appears on the video screen; tap it to start and again to stop, with or without arming. In the replay of a logged flight, a recording made at the same time plays in a small window, in step with the 3D view.
 Test tools
 Show the variables panel (every value the radio sends)

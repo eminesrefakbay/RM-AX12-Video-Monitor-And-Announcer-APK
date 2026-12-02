@@ -1059,3 +1059,5 @@ Home {0} m	Start {0} m
 Map area partly saved: {0} tiles, some could not be fetched	Kartenbereich teilweise gespeichert: {0} Kacheln, einige konnten nicht geladen werden
 The map page is not available	Die Kartenseite ist nicht verfügbar
 The map page stopped: {0}	Die Kartenseite wurde angehalten: {0}
+Recording turn	Aufnahme drehen
+Turns the recorded picture in steps of 90 degrees if a player shows it sideways. It is added to the Rotate video setting. A new recording shows the change.	Dreht das aufgenommene Bild in 90-Grad-Schritten, wenn ein Player es seitlich zeigt. Wird zur Einstellung Video drehen addiert. Eine neue Aufnahme zeigt die Änderung.

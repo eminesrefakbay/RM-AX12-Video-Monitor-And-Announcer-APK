@@ -328,7 +328,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         targets.add(surface)
         val rec = recorder
         val recSurface: Surface? = if (rec != null && Prefs.int(activity, "recMode", 0) != 0 && !recorderFailed) {
-            rec.rotation = rotation
+            rec.rotation = (rotation + Prefs.int(activity, "recTurn", 270)) % 360      // the file's turn tag: the screen turn plus the recording turn
             rec.prepare(bufW, bufH)
         } else null
         if (recSurface != null) targets.add(recSurface)

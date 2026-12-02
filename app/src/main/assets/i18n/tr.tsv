@@ -1059,3 +1059,5 @@ Home {0} m	Ev {0} m
 Map area partly saved: {0} tiles, some could not be fetched	Harita alanı kısmen kaydedildi: {0} parça, bazıları alınamadı
 The map page is not available	Harita sayfası kullanılamıyor
 The map page stopped: {0}	Harita sayfası durdu: {0}
+Recording turn	Kayıt dönüşü
+Turns the recorded picture in steps of 90 degrees if a player shows it sideways. It is added to the Rotate video setting. A new recording shows the change.	Bir oynatıcı kaydı yan gösteriyorsa kayıtlı görüntüyü 90 derecelik adımlarla çevirir. Video döndürme ayarına eklenir. Yeni bir kayıt değişikliği gösterir.

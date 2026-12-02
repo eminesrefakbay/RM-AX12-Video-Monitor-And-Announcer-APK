@@ -1059,3 +1059,5 @@ Home {0} m	距起飞点 {0} 米
 Map area partly saved: {0} tiles, some could not be fetched	附近地图只保存了一部分：{0} 块，有些没能下载
 The map page is not available	地图页面不可用
 The map page stopped: {0}	地图页面已停止：{0}
+Recording turn	录像旋转
+Turns the recorded picture in steps of 90 degrees if a player shows it sideways. It is added to the Rotate video setting. A new recording shows the change.	如果播放器把录像显示成侧向，以90度为单位旋转录像画面。叠加在旋转视频设置上。新的录像会显示变化。

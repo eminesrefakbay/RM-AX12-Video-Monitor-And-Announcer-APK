@@ -969,6 +969,12 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             host.restartVideo()
             refresh()
         }
+        valueRow(tr("Recording turn"), Prefs.int(activity, "recTurn", 270).toString() + "\u00B0") {
+            Prefs.setInt(activity, "recTurn", (Prefs.int(activity, "recTurn", 270) + 90) % 360)
+            host.restartVideo()
+            refresh()
+        }
+        note(tr("Turns the recorded picture in steps of 90 degrees if a player shows it sideways. It is added to the Rotate video setting. A new recording shows the change."))
         note(tr("While armed: a recording starts when the aircraft arms and ends when it disarms. Record button: a round button appears on the video screen; tap it to start and again to stop, with or without arming. In the replay of a logged flight, a recording made at the same time plays in a small window, in step with the 3D view."))
 
         section(tr("Test tools"))
@@ -982,6 +988,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
                 Prefs.setInt(activity, "sdkLink", SdkLink.DEFAULT)
                 for (k in arrayOf("latRecord", "latQuiet", "lat720", "latSurface")) Prefs.setBool(activity, k, false)
                 Prefs.setInt(activity, "recMode", 0)
+                Prefs.setInt(activity, "recTurn", 270)
                 host.setVariablesOn(false)
                 host.setTestChannelsOn(false)
                 host.restartVideo()
