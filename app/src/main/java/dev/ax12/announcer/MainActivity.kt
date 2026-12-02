@@ -102,8 +102,9 @@ class MainActivity : Activity() {
     private lateinit var recDot: View
     private lateinit var recPill: TextView
     private lateinit var replayVideo: ReplayVideo           // the footage of a logged flight, in a small window of the replay
-    private lateinit var mapPage: MapPage                   // the third page: the live map and the video, one large and one small
+    private var mapPage: MapPage? = null                   // the third page: the live map and the video, one large and one small
     private var mapPageOn = false
+    private var mapPageSince = 0L
     private var recButtonOn = false
     private var recDotState = -1
     private var recErrorShown = ""
@@ -347,12 +348,28 @@ class MainActivity : Activity() {
         replayVideo = ReplayVideo(this)
         replayVideo.attach(frame)
         val mapAgent = "AX-HUD/" + (try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" } catch (e: Exception) { "?" }) + " (+https://github.com/eminesrefakbay/RM-AX12-Video-Monitor-And-Announcer-APK)"
-        mapPage = MapPage(this, frame, texture, mapAgent) { }
-        mapPage.attach()
+        try {
+            val page = MapPage(this, frame, texture, mapAgent, { }, { e -> mapPageFailed(e) })
+            page.attach()
+            mapPage = page
+        } catch (e: Throwable) {
+            mapPage = null
+            Diagnostics.event("map", "the map page could not be built: " + android.util.Log.getStackTraceString(e).take(1500), "warn")
+        }
         dashboardOn = Prefs.bool(this, "dashPage", false)
         if (dashboardOn) dashboard.showNow()
-        mapPageOn = !dashboardOn && Prefs.bool(this, "mapPage", false)
-        if (mapPageOn) mapPage.show(Prefs.bool(this, "mapFocus", true))
+        // a crash while the map page was starting up must not keep the app from starting: the guard is set while the page is new, and
+        // cleared after it has run for a few seconds; if it is still set now, the last run did not get that far, so the page stays off
+        if (Prefs.bool(this, "mapPageGuard", false)) {
+            Prefs.setBool(this, "mapPage", false)
+            Prefs.setBool(this, "mapPageGuard", false)
+        }
+        mapPageOn = !dashboardOn && mapPage != null && Prefs.bool(this, "mapPage", false)
+        if (mapPageOn) {
+            Prefs.setBool(this, "mapPageGuard", true)
+            mapPageSince = SystemClock.elapsedRealtime()
+            mapPage?.show(Prefs.bool(this, "mapFocus", true))
+        }
         reloadLogConfig()
         frame.addView(rulesPanel.root, full)
         frame.addView(warnPanel.root, FrameLayout.LayoutParams(full))
@@ -846,7 +863,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
-        if (::mapPage.isInitialized) mapPage.close()
+        mapPage?.close()
         stopTracker()
         synchronized(pollLock) {
             pollGeneration++
@@ -1023,8 +1040,11 @@ class MainActivity : Activity() {
             lastTickAt = now
 
             updateRecording()
-            if (mapPageOn) mapPage.update(flightStats)
-            val stale = now - camera.lastFrameMs > 1000 && replay == null && !(mapPageOn && mapPage.mapFocus)       // a replay has its own backdrop
+            if (mapPageOn) {
+                mapPage?.update(flightStats)
+                if (now - mapPageSince > 3000 && Prefs.bool(this, "mapPageGuard", false)) Prefs.setBool(this, "mapPageGuard", false)      // it has run long enough
+            }
+            val stale = now - camera.lastFrameMs > 1000 && replay == null && !(mapPageOn && mapPage?.mapFocus == true)       // a replay has its own backdrop
             fader.set(noFeed, stale)                          // the grey no-video screen fades in and out
             if (stale) {
                 noVideo.update(camera.status())
@@ -1629,7 +1649,7 @@ class MainActivity : Activity() {
         if (flightStats.armed()) return                                   // flying: the live screen comes first
         if (log.rows < 2) { Toasts.make(this, tr("The log cannot be read: {0}", name), Toast.LENGTH_LONG).show(); return }
         stopReplay()
-        if (mapPageOn) mapPage.suspend(true)                              // the replay covers the screen; the map page comes back after it
+        if (mapPageOn) mapPage?.suspend(true)                              // the replay covers the screen; the map page comes back after it
         logViewer.hide()
         settingsPanel.hide()
         mainMenu.hide()
@@ -1681,7 +1701,7 @@ class MainActivity : Activity() {
         if (replay == null) return
         replay = null
         replayPath = null
-        if (mapPageOn) mapPage.suspend(false)
+        if (mapPageOn) mapPage?.suspend(false)
         replayVideo.unbind()
         flight3d.bind(null)
         flight3d.visibility = View.GONE
@@ -1925,15 +1945,33 @@ class MainActivity : Activity() {
     /** Switches the page: the video with its cards, or the dashboard (cards only). The camera rests while the dashboard is shown. */
     private fun toggleDashboard() { setDashboard(!dashboardOn) }
 
+    /** The map page failed (for instance while drawing): it is switched off, the reason is written to the diagnostics and shown once. */
+    private fun mapPageFailed(e: Throwable) {
+        if (!mapPageOn) return
+        Diagnostics.event("map", "the map page failed: " + android.util.Log.getStackTraceString(e).take(1500), "warn")
+        mapPageOn = false
+        Prefs.setBool(this, "mapPage", false)
+        Prefs.setBool(this, "mapPageGuard", false)
+        mapPage?.hide()
+        Toasts.make(this, tr("The map page stopped: {0}", e.javaClass.simpleName + " " + (e.message ?: "")), Toast.LENGTH_LONG).show()
+    }
+
     /** The Map + video tile of the menu: to the map page and back to the video page. */
     private fun toggleMapPage() { setMapPage(!mapPageOn) }
 
     private fun setMapPage(on: Boolean) {
         if (on == mapPageOn) return
         if (on && dashboardOn) setDashboard(false)
+        val page = mapPage
+        if (on && page == null) {
+            Toasts.make(this, tr("The map page is not available"), Toast.LENGTH_LONG).show()
+            return
+        }
         mapPageOn = on
         Prefs.setBool(this, "mapPage", on)
-        if (on) mapPage.show(Prefs.bool(this, "mapFocus", true)) else mapPage.hide()
+        Prefs.setBool(this, "mapPageGuard", on)
+        mapPageSince = SystemClock.elapsedRealtime()
+        if (on) page?.show(Prefs.bool(this, "mapFocus", true)) else page?.hide()
         showMenuButton(4000)
     }
 

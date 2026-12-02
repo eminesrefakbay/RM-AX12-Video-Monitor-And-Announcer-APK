@@ -1057,3 +1057,5 @@ Zoom in	放大
 Zoom out	缩小
 Home {0} m	距起飞点 {0} 米
 Map area partly saved: {0} tiles, some could not be fetched	附近地图只保存了一部分：{0} 块，有些没能下载
+The map page is not available	地图页面不可用
+The map page stopped: {0}	地图页面已停止：{0}

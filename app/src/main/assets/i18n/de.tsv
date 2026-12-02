@@ -1057,3 +1057,5 @@ Zoom in	Vergrößern
 Zoom out	Verkleinern
 Home {0} m	Start {0} m
 Map area partly saved: {0} tiles, some could not be fetched	Kartenbereich teilweise gespeichert: {0} Kacheln, einige konnten nicht geladen werden
+The map page is not available	Die Kartenseite ist nicht verfügbar
+The map page stopped: {0}	Die Kartenseite wurde angehalten: {0}

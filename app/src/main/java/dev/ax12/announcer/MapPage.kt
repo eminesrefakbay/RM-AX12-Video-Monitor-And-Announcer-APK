@@ -23,7 +23,7 @@ import android.widget.Toast
  * With the map large there are buttons for the kind of map, saving the area for use without a network, following the aircraft, home,
  * range rings and zoom; with the video large the map is a small north-up window that follows the aircraft.
  */
-class MapPage(private val activity: Activity, private val frame: FrameLayout, private val video: View, userAgent: String, private val onFocus: (Boolean) -> Unit) {
+class MapPage(private val activity: Activity, private val frame: FrameLayout, private val video: View, userAgent: String, private val onFocus: (Boolean) -> Unit, private val onFail: (Throwable) -> Unit) {
     val map = LiveMapView(activity, userAgent)
     private val controls = FrameLayout(activity)
     private val homeChip = TextView(activity)
@@ -65,6 +65,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     }
 
     init {
+        map.onError = { e -> onFail(e) }
         map.visibility = View.GONE
         map.bind(FlightStats())
         controls.visibility = View.GONE
@@ -117,24 +118,28 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     fun show(mapFocusOn: Boolean) {
         shown = true
         mapFocus = mapFocusOn
-        layout()
+        guarded { layout() }
     }
 
     fun hide() {
         shown = false
-        layout()
+        try { layout() } catch (e: Throwable) { }              // leaving the page must never fail loudly
+    }
+
+    private fun guarded(block: () -> Unit) {
+        try { block() } catch (e: Throwable) { onFail(e) }
     }
 
     /** A replay covers the screen: the page steps aside and comes back when the replay ends. */
     fun suspend(on: Boolean) {
         suspended = on
-        layout()
+        guarded { layout() }
     }
 
     private fun swap(toMap: Boolean) {
         mapFocus = toMap
         Prefs.setBool(activity, "mapFocus", toMap)
-        layout()
+        guarded { layout() }
         onFocus(toMap)
     }
 
@@ -188,13 +193,15 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         val now = SystemClock.elapsedRealtime()
         if (now - lastUpdate < 100) return
         lastUpdate = now
-        map.bind(fs)
-        map.invalidate()
-        if (mapFocus) {
-            val d = fs.distanceNow()
-            val h = fs.heightNow()
-            homeChip.text = tr("Home {0} m", if (d.isNaN()) "-" else Math.round(d).toString())
-            heightChip.text = tr("Height {0} m", if (h.isNaN()) "-" else Math.round(h).toString())
+        guarded {
+            map.bind(fs)
+            map.invalidate()
+            if (mapFocus) {
+                val d = fs.distanceNow()
+                val h = fs.heightNow()
+                homeChip.text = tr("Home {0} m", if (d.isNaN()) "-" else Math.round(d).toString())
+                heightChip.text = tr("Height {0} m", if (h.isNaN()) "-" else Math.round(h).toString())
+            }
         }
     }
 

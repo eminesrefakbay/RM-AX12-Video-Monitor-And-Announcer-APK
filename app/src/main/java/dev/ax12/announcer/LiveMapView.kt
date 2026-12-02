@@ -284,7 +284,19 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
 
     private fun latOf(northM: Double, homeLat: Double): Double = homeLat + Math.toDegrees(northM / FlightPath.EARTH_M)
 
+    /** Called once when drawing the map fails: the page switches itself off instead of taking the app down. */
+    var onError: ((Throwable) -> Unit)? = null
+
     override fun onDraw(c: Canvas) {
+        try {
+            draw2d(c)
+        } catch (e: Throwable) {
+            val report = onError
+            if (report != null) post { report(e) } else throw e
+        }
+    }
+
+    private fun draw2d(c: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
         c.drawRect(0f, 0f, w, h, ground)

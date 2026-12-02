@@ -337,6 +337,8 @@ MIN LINK
 MIN CELL
 FLIGHT  
 LAST FLIGHT  
+The map page stopped: {0}
+The map page is not available
 READY
 NOT READY: 1 check failed
 NOT READY: {0} checks failed
