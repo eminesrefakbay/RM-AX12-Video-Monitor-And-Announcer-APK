@@ -16,12 +16,19 @@
 * Yazdığınız kurallarla **sesli uyarı** verir. Örnek: `ch5 >= 1500 -> motorlar aktif`. Kurallar uygulama içinden düzenlenir: eşikler, `and`/`or` mantığı, anahtar algılama, `{vbat/6:2}` gibi canlı değerler.
 * Kurallarla aynı mantıkta çalışan bir **uyarı durum çubuğu** gösterir (kritik = kırmızı ve yanıp söner, uyarı = sarı, bilgi = mavi; istenirse N saniye sonra gizlenir).
 * **Ekran katmanları:** stick görünümü ve aux anahtar çubukları (adları değiştirilebilir, ters çevrilebilir), uçuş istatistikleri (en yüksek hız, en yüksek irtifa, tepe akım), radar ve uçuş öncesi kontrol listesi.
-* **Menü:** Ses kuralları, Konuşma, Pil, Hava aracı ve Güneş ışığı ilk sırada; Pano/Video, Uçuş kayıtları, Ayarlar ve Çıkış ikinci sırada olmak üzere dokuz kutucuk.
+* **Menü:** Ses kuralları, Konuşma, Pil, Hava aracı ve Güneş ışığı ilk sırada; Pano/Video, Uçuş kayıtları, Ayarlar ve Çıkış ikinci sırada olmak üzere on kutucuk (Pano/Video'dan sonra Harita + video).
 * **Uçuş kayıtları ve tekrar:** her uçuş CSV dosyasına kaydedilir (varsayılan kapalı) ve kumandada tekrar izlenir: radar, stickler, kanal çubukları, grafikler ve uçuşun akıcı bir **3D görünümü** (1.13 ile yeni).
+* **Üçüncü sayfa, Harita + video:** canlı harita (izin, uçağın, evin ve menzil halkalarıyla) ve video birlikte; biri büyük, biri küçük, dokununca yer değiştirirler. Küçük pencere sürüklenir ve yeniden boyutlandırılır. GPS sinyali gelir gelmez, arm etmeden önce de çalışır.
+* **Video kaydı (test seçeneği, varsayılan kapalı):** arm iken ya da Kayıt düğmesiyle; kayıt 3D tekrarda küçük bir pencerede uçuşla eş zamanlı oynar. Kamera yeniden başlatılmaz.
 * **GitHub'dan güncelleme:** Ayarlar > Güncellemeler. İki kanal: Nightly (her push) ve Stable (sürümler). Ayrıntılar: [UPDATES.md](UPDATES.md).
 * **Dil:** İngilizce, Türkçe, Almanca, Çince. Ayarlar > Dil. Ses, ekrandan farklı bir dilde konuşabilir.
 
 ## Yenilikler
+
+**1.17.6: video kaydı ve Harita + video sayfası**
+
+* **Harita + video, üçüncü sayfa.** MENÜ'deki *Harita + video* kutucuğu canlı haritayı ve videoyu birlikte gösterir: biri ekranı kaplar, diğeri küçük penceredir; küçük pencereye dokunmak ikisini değiştirir (seçim hatırlanır). Bu sayfada görüntünün üstünde kart, stick, uyarı çubuğu ya da onay penceresi çipi yoktur.
+* **Video kaydı (test).** Ayarlar > Uzman > Video kaydı: Kapalı, Arm iken ya da video ekranında bir Kayıt düğmesi. Dosya temiz kamera görüntüsüdür (MP4) ve 3D tekrarda küçük bir pencerede uçuşla eş zamanlı oynar.
 
 **1.17: 3D tekrarın altında tepeler (1.17.0)**
 
@@ -85,7 +92,7 @@ Bu uygulama deneyseldir ve **yedek bir bilgi kaynağı** olarak kullanılmalıd�
 
 ## Gizlilik
 
-Uygulama güncellemeleri almak için github.com'a bağlanır; başka bir yere veri göndermez. 3D tekrardaki harita için seçilen harita türünün karo sunucusundan (OpenStreetMap, OpenTopoMap, Esri ya da özel adres) harita karoları indirir; sunucu hangi bölgenin istendiğini, yani nerede uçtuğunuzu görür. Ayarlar > Ekran'dan kapatılabilir. GPS konumu bulunduğunda, uçuş sırasında ve bağlantı kaybında da son bilinen konum kumandanın uygulama klasöründeki `last_position.txt` dosyasına kaydedilir; bu, uçuş kayıtlarından bağımsızdır. Uçuş kayıtlarını açarsanız (varsayılan olarak kapalı), CSV dosyaları da GPS konumu içerebilir. MENU düğmesinden uzakta, ekranın üst kenarına üç kez dokunmak, görünen koordinatlar dâhil tam ekran bir PNG'yi `Pictures/AX-HUD` klasörüne kaydeder. Bu dosyalar başka yere kopyalamadıkça kumandada kalır. Uçtuğunuz yeri gösteren kayıtları veya ekran görüntülerini yayımlamayın.
+Uygulama güncellemeleri almak için github.com'a bağlanır; başka bir yere veri göndermez. 3D tekrardaki harita ve Harita + video sayfası için seçilen harita türünün karo sunucusundan (OpenStreetMap, OpenTopoMap, Esri ya da özel adres) harita karoları indirir; sunucu hangi bölgenin istendiğini, yani nerede uçtuğunuzu görür (Harita + video sayfası açıkken, arm etmeden önce de konumunuzun çevresini ister). Ayarlar > Ekran'dan kapatılabilir. Video kaydı (test seçeneği, varsayılan kapalı) kumandada saklanır ve nerede uçtuğunuzu gösterir. GPS konumu bulunduğunda, uçuş sırasında ve bağlantı kaybında da son bilinen konum kumandanın uygulama klasöründeki `last_position.txt` dosyasına kaydedilir; bu, uçuş kayıtlarından bağımsızdır. Uçuş kayıtlarını açarsanız (varsayılan olarak kapalı), CSV dosyaları da GPS konumu içerebilir. MENU düğmesinden uzakta, ekranın üst kenarına üç kez dokunmak, görünen koordinatlar dâhil tam ekran bir PNG'yi `Pictures/AX-HUD` klasörüne kaydeder. Bu dosyalar başka yere kopyalamadıkça kumandada kalır. Uçtuğunuz yeri gösteren kayıtları veya ekran görüntülerini yayımlamayın.
 
 ## Teşekkür
 

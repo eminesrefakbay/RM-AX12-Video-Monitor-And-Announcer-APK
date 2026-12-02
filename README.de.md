@@ -16,12 +16,19 @@
 * **Spricht Ansagen** nach Regeln, die du selbst schreibst, z. B. `ch5 >= 1500 -> Motoren scharf`. Die Regeln bearbeitest du in der App: Schwellen, `and`/`or`-Logik, Schaltererkennung, Live-Werte wie `{vbat/6:2}`.
 * Eine **Warn-Statusleiste** mit derselben Logik (kritisch = rot und blinkend, Warnung = gelb, Info = blau; auf Wunsch nach N Sekunden ausgeblendet).
 * **Einblendungen:** Stick-Ansicht und Aux-Schalterbalken (Namen änderbar, umkehrbar), Flugstatistik (Höchstgeschwindigkeit, Maximalhöhe, Spitzenstrom), Radar und Checkliste vor dem Flug.
-* **Menü:** neun Kacheln: Soundregeln, Sprache, Akku, Fluggerät und Sonnenlicht in der ersten Reihe; Dashboard/Video, Flugprotokolle, Einstellungen und Beenden in der zweiten.
+* **Menü:** zehn Kacheln: Soundregeln, Sprache, Akku, Fluggerät und Sonnenlicht in der ersten Reihe; Dashboard/Video, Karte + Video, Flugprotokolle, Einstellungen und Beenden in der zweiten.
 * **Flug-Logs und Replay:** jeder Flug wird in eine CSV-Datei geschrieben (standardmäßig aus) und auf der Fernsteuerung wiedergegeben: Radar, Sticks, Kanalbalken, Diagramme und eine flüssige **3D-Ansicht** des Flugs (neu in 1.13).
+* **Dritte Seite, Karte + Video:** Live-Karte (mit Spur, Fluggerät, Home und Entfernungsringen) und Video zusammen; eines groß, eines klein, ein Tipp tauscht sie. Das kleine Fenster lässt sich verschieben und in der Größe ändern. Die Karte läuft, sobald ein GPS-Fix da ist, auch vor dem Scharfschalten.
+* **Videoaufnahme (Testoption, standardmäßig aus):** bei scharf oder mit der Aufnahmetaste; die Aufnahme läuft im 3D-Replay in einem kleinen Fenster im Takt des Flugs. Die Kamera wird dabei nicht neu gestartet.
 * **Updates von GitHub:** Einstellungen > Updates. Zwei Kanäle: Nightly (jeder Push) und Stable (Releases). Details: [UPDATES.md](UPDATES.md).
 * **Sprache:** Englisch, Türkisch, Deutsch, Chinesisch. Einstellungen > Sprache. Die Stimme kann eine andere Sprache sprechen als die Anzeige.
 
 ## Neu
+
+**1.17.6: Videoaufnahme und die Seite Karte + Video**
+
+* **Karte + Video, eine dritte Seite.** Die MENÜ-Kachel *Karte + Video* zeigt eine Live-Karte und das Video zusammen: eines füllt den Bildschirm, das andere ist ein kleines Fenster; ein Tipp auf das kleine Fenster tauscht beide (die Wahl wird gemerkt). Auf dieser Seite liegen keine Karten, Sticks, Warnleiste oder Freigabe-Chip über dem Bild.
+* **Videoaufnahme (Test).** Einstellungen > Experte > Videoaufnahme: Aus, Bei scharf oder eine Aufnahmetaste auf dem Videobildschirm. Die Datei ist das saubere Kamerabild (MP4) und läuft im 3D-Replay in einem kleinen Fenster im Takt des Flugs.
 
 **1.17: Hügel unter dem 3D-Replay (1.17.0)**
 
@@ -86,7 +93,7 @@ Die App ist experimentell und nur als **zweite Informationsquelle** gedacht; sie
 
 ## Datenschutz
 
-Die App verbindet sich für Updates mit github.com und sendet keine Daten an andere Stellen. Für die Karte unter dem 3D-Replay lädt sie Kartenkacheln vom Kachel-Server des gewählten Kartentyps (OpenStreetMap, OpenTopoMap, Esri oder eigene Adresse); der Server sieht, welches Gebiet angefragt wird, also wo du fliegst. Abschaltbar unter Einstellungen > Anzeige. Wenn ein GPS-Fix vorliegt, speichert sie die letzte bekannte Position auch während des Fluges und bei einem Verbindungsverlust in `last_position.txt` im App-Ordner auf der Fernsteuerung; das ist unabhängig von den Flugprotokollen. Wenn du Flugprotokolle aktivierst (standardmäßig aus), können auch die CSV-Dateien GPS-Positionen enthalten. Drei schnelle Berührungen oben am Bildschirm, nicht auf MENU, speichern einen PNG-Screenshot des ganzen Bildschirms einschließlich sichtbarer Koordinaten in `Pictures/AX-HUD`. Diese Dateien bleiben auf der Fernsteuerung, sofern du sie nicht kopierst. Veröffentliche keine Protokolle oder Screenshots, die zeigen, wo du fliegst.
+Die App verbindet sich für Updates mit github.com und sendet keine Daten an andere Stellen. Für die Karte unter dem 3D-Replay und die Seite Karte + Video lädt sie Kartenkacheln vom Kachel-Server des gewählten Kartentyps (OpenStreetMap, OpenTopoMap, Esri oder eigene Adresse); der Server sieht, welches Gebiet angefragt wird, also wo du fliegst (bei geöffneter Seite Karte + Video fragt sie die Umgebung deiner Position an, auch vor dem Scharfschalten). Abschaltbar unter Einstellungen > Anzeige. Eine Videoaufnahme (Testoption, standardmäßig aus) bleibt auf der Fernsteuerung und zeigt, wo du fliegst. Wenn ein GPS-Fix vorliegt, speichert sie die letzte bekannte Position auch während des Fluges und bei einem Verbindungsverlust in `last_position.txt` im App-Ordner auf der Fernsteuerung; das ist unabhängig von den Flugprotokollen. Wenn du Flugprotokolle aktivierst (standardmäßig aus), können auch die CSV-Dateien GPS-Positionen enthalten. Drei schnelle Berührungen oben am Bildschirm, nicht auf MENU, speichern einen PNG-Screenshot des ganzen Bildschirms einschließlich sichtbarer Koordinaten in `Pictures/AX-HUD`. Diese Dateien bleiben auf der Fernsteuerung, sofern du sie nicht kopierst. Veröffentliche keine Protokolle oder Screenshots, die zeigen, wo du fliegst.
 
 ## Dank
 

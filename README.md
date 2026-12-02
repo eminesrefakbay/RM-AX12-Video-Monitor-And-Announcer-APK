@@ -14,9 +14,16 @@
 * announces **battery per cell, link quality, telemetry loss and the flight controller's flight mode**;
 * has a second page, the **dashboard**: cards only and no video, with an artificial horizon, a compass, value cards, radar, charts and sticks, for goggles or a second pair of eyes;
 * can **record every flight** to a CSV file (off by default) and **replay** it on the radio: radar, sticks, channel bars and charts, and a smooth **3D view** of the flight (new in 1.13);
+* has a third page, **Map + video**: a live map with your track and the video together, one large and one small, a tap swaps them;
+* can **record the video** (a test option, off by default) and play it in a small window of the 3D replay, in step with the flight;
 * only **reads** from the radio. It never writes a setting.
 
 ## What's new
+
+**1.17.6: video recording and the Map + video page**
+
+* **Map + video, a third page.** The MENU tile *Map + video* opens a page with a live map and the video together: one fills the screen and the other is a small window, and a tap on the small window swaps them (the choice is remembered). No cards, sticks, warning bar or approval chip sit over the picture on this page. See [Map + video](#map--video-a-third-page).
+* **Video recording (test).** Settings > Expert > Video recording: Off, While armed, or a Record button on the video screen. The file is the clean camera picture (MP4) and plays in a small window in the 3D replay, in step with the flight. See [Video recording](#video-recording-test).
 
 **1.17: hills under the 3D replay (1.17.0 to 1.17.3)**
 
@@ -102,7 +109,7 @@ speech language, Settings says so.
 ## Quick navigation
 
 In a hurry? Start with [installation](#install-and-first-start), then see the [flight screen](#flight-overlays-statistics-radar-and-pre-flight-checklist),
-[menu and settings](#menu-and-settings), or [dashboard](#dashboard-a-second-page-with-cards-only). For deeper details, jump to
+[menu and settings](#menu-and-settings), [dashboard](#dashboard-a-second-page-with-cards-only), [map + video](#map--video-a-third-page), or [video recording](#video-recording-test). For deeper details, jump to
 [flight logs and replay](#flight-logs-and-replay), [rules](#rules), [diagnostics](#diagnostics-and-bug-report),
 [serial lock troubleshooting](#serial-lock-workaround), [build instructions](#build), or [privacy](#privacy).
 
@@ -116,7 +123,7 @@ In a hurry? Start with [installation](#install-and-first-start), then see the [f
 
 ![The AX-HUD menu: large tiles over the live video, and the amber warning bar](docs/screenshots/hud-menu.jpg)
 
-*The MENU (a photo of an earlier version, with six of today's nine tiles): large tiles with their state: speech on, the pack in use and the aircraft in use. The video
+*The MENU (a photo of an earlier version, with six of today's ten tiles): large tiles with their state: speech on, the pack in use and the aircraft in use. The video
 stays visible behind it. The amber bar along the top is the warning bar; each level has its own shape, here the diamond of a warning.*
 
 ![The pre-flight check card, all items ticked and READY](docs/screenshots/hud-preflight.jpg)
@@ -275,6 +282,28 @@ runs on it too.
 
 *Example dashboard layout for a fixed-wing aircraft. It can also support instruction when a field monitor displays the HDMI video feed.*
 
+## Map + video: a third page
+
+The app has three main pages: the **video** page, the **Dashboard** and **Map + video**. Switch with the MENU tiles; the page you left is the page the app starts on.
+
+* **One large, one small.** Either the map or the video fills the screen and the other is a small window. **A tap on the small window swaps them.** The camera is never restarted by a swap, so the video does not drop. The choice is remembered.
+* **Move and resize the small window.** Drag it to move it; drag the white triangle in its corner, or pinch with two fingers, to make it bigger or smaller. The place and size are remembered and the map and the video share the same slot.
+* **The map.** It is the same map as under the 3D replay (street, satellite or terrain, Settings > Display), north up, with your track, the aircraft arrow, home and range rings (circles at fixed distances from home, so you can see how far out the aircraft is). It can be dragged and pinched, and the chips *Home* and *Height* sit at the top.
+* **Buttons.** With the map large: the kind of map, *Save this area for offline* (about 1.5 km around the view, from a wide view down to the sharpest zoom, up to 1200 tiles, into the cache the replay map uses), *Follow aircraft*, *Show home*, *Range rings* and zoom. They fade away after five seconds without a touch; touch the map to bring them back.
+* **Works before arming.** As soon as the telemetry has a GPS fix (5 or more satellites) the map shows tiles and the aircraft. The home point, range rings and track begin when the flight starts (arming).
+* **A clean picture.** On this page the cards, sticks, warning bar and approval-window chip stay away. The spoken warnings go on, and the link-loss and return-reserve cards still appear because they are safety alerts.
+* **Limits.** The small map is north up only; the video latency lab's *SurfaceView* option cannot be shown on this page (the video window stays black; the video page works as before); a replay covers the page and it returns when the replay ends. Without a network only tiles already in the cache are shown, so save the area at home or at the field first. If the page ever fails, it switches itself off, says why (the full error is in Diagnostics), and a crash while it was starting keeps it off at the next start.
+
+## Video recording (test)
+
+**Settings > Expert > Video recording (test)**, off by default. **Recording**: *Off*, *While armed* (a file from arming to disarming) or *Record button* (a round button on the video screen, with or without arming; tap to start and again to stop; a REC pill shows the time).
+
+* The recorder is a **second stream of the camera** (H.264, MP4), always running while a mode other than Off is chosen, so starting and stopping never restarts the camera. Measure the video delay with it on and off before you rely on it in flight. If the camera will not accept the second stream, the app records nothing and says so.
+* The file is the clean camera picture, without the instruments (they are drawn again from the log in the replay). It is saved next to the flight logs as `AX-HUD-VID_<time>.mp4`; the eight newest are kept, and it stops before the storage is full (500 MB free are kept).
+* **Recording turn.** If a player shows the file sideways, change *Recording turn* (0, 90, 180 or 270 degrees; it is added to *Rotate video*; the default 270 is right for the AX12) and record again.
+* **In the 3D replay,** a recording made at the same time as a logged flight plays in a small window, in step with the replay (play, pause, seek and speed). The window can be dragged, resized, and the video can be nudged 0.1 s earlier or later (the clocks of the log and the recording differ slightly; the nudge is remembered).
+* A recording shows where you fly: do not publish it without thinking.
+
 ## Flight logs and replay
 
 **Settings > Flight logs** (off by default) writes a log of every flight, from arming to disarming (the arm switch you set under
@@ -293,7 +322,7 @@ spreadsheet). The top of the file lists the app, the aircraft, the pack, the cel
 * **Flight list.** *Flight logs: list, replay and delete* shows each flight: date, aircraft, length, pack, highest point, farthest
   distance, top speed, peak current, lowest cell, mAh used. Each can be replayed or deleted; the flight being recorded is marked.
 * **Replay.** The statistics, radar (with the track), stick view, channel bars and charts are drawn from the log by the same code that
-  draws the live flight, over a dark backdrop with a red REPLAY tag (the video is not recorded). A bar at the bottom has Close, Play or
+  draws the live flight, over a dark backdrop with a red REPLAY tag (the video is not part of the log; a recording made at the same time plays in a small window, see Video recording). A bar at the bottom has Close, Play or
   Pause, the speed (1x, 2x, 4x, 8x), the camera and model buttons of the 3D view, a scrub bar and the time; it fades out after four seconds and
   comes back when you touch the screen. Seeking rebuilds the statistics and the chart from the start of the log, so
   they are right at any position. There is no voice and no warning bar in a replay, and arming the aircraft ends it at once.
@@ -514,7 +543,7 @@ screen. If you capture logcat with PowerShell's `>`, the file is UTF-16; use `| 
 * **Settings rows: label and value.** A setting that cycles through values is one row: the label on the left, the value on the right
   in blue ("Size ... Medium"), instead of "Size: Medium (tap to change)". Rows are at least 48 dp tall, and long labels wrap, so German
   and Turkish fit.
-* **The MENU is a grid of nine large square tiles** (two rows: Sound rules, Speech, Battery, Aircraft and Sunlight in the first; Dashboard or Video, Flight logs, Settings and Exit in the second), each
+* **The MENU is a grid of ten large square tiles** (two rows: Sound rules, Speech, Battery, Aircraft and Sunlight in the first; Dashboard or Video, Map + video, Flight logs, Settings and Exit in the second), each
   with an icon, a name and, where there is something to show, its state: Speech shows On or Off, Battery the pack in use, Aircraft the
   aircraft in use, in words and in a coloured bar along the bottom (green On, red Off, blue for the pack and aircraft). Speech and
   Battery keep the menu open when tapped, so the new state can be seen at once.
@@ -665,7 +694,7 @@ to `Pictures/AX-HUD`; Android 9 lists them as two switches and the app asks for 
 asked once and only to search for the tracker (Android requires it for Bluetooth searches; the app does not read the location). If a screenshot cannot be saved, *Settings > Diagnostics*
 shows why in the events.
 
-**Map tiles.** When you open a 3D replay, the app asks the tile server of the chosen map type (OpenStreetMap, OpenTopoMap, Esri, or your own address) for the map tiles that cover the flight. The server sees your IP address and which area you look at, which is where you fly. The built-in map types use public tile servers without a key; check the terms of the one you use, and use the custom address for a provider you have an account with. Switch it off in *Settings > Display > Map under the 3D replay* (or with the Map button in the replay) and nothing is requested; tiles already in the cache stay on the radio. **Hills in 3D** also asks AWS Terrain Tiles (public elevation tiles on Amazon S3) for a few small files that cover the flight; that server also sees your IP address and the area. The documentation of that data says the bucket is meant for use from AWS cloud machines, so check its terms for your use, and set Hills in 3D to Off to stop the requests. A key you put into a tile address is saved in the settings backup.
+**Map tiles.** When you open a 3D replay, the app asks the tile server of the chosen map type (OpenStreetMap, OpenTopoMap, Esri, or your own address) for the map tiles that cover the flight. The server sees your IP address and which area you look at, which is where you fly. The Map + video page asks the same servers for the tiles around your position while it is open, also before arming. A video recording (a test option, off by default) is saved on the radio and shows where you fly. The built-in map types use public tile servers without a key; check the terms of the one you use, and use the custom address for a provider you have an account with. Switch it off in *Settings > Display > Map under the 3D replay* (or with the Map button in the replay) and nothing is requested; tiles already in the cache stay on the radio. **Hills in 3D** also asks AWS Terrain Tiles (public elevation tiles on Amazon S3) for a few small files that cover the flight; that server also sees your IP address and the area. The documentation of that data says the bucket is meant for use from AWS cloud machines, so check its terms for your use, and set Hills in 3D to Off to stop the requests. A key you put into a tile address is saved in the settings backup.
 
 GPS coordinates are shown on screen. When a GPS fix is available, the app also saves the last known position to `last_position.txt` in its app folder, including during flight and when the link is lost; this is independent of flight logging. If you enable flight logs (off by default), those CSV files can also contain GPS positions. Three taps on the top edge (away from MENU) save a full-screen PNG, including any visible coordinates, to `Pictures/AX-HUD`. These files stay on the radio unless you copy them elsewhere. Do not commit flight logs or screenshots that show where you fly.
 
