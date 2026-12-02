@@ -1042,7 +1042,7 @@ class MainActivity : Activity() {
             updateRecording()
             if (mapPageOn) {
                 mapPage?.update(flightStats)
-                if (now - mapPageSince > 3000 && Prefs.bool(this, "mapPageGuard", false)) Prefs.setBool(this, "mapPageGuard", false)      // it has run long enough
+                if (now - mapPageSince > 3000 && Prefs.bool(this@MainActivity, "mapPageGuard", false)) Prefs.setBool(this@MainActivity, "mapPageGuard", false)      // it has run long enough
             }
             val stale = now - camera.lastFrameMs > 1000 && replay == null && !(mapPageOn && mapPage?.mapFocus == true)       // a replay has its own backdrop
             fader.set(noFeed, stale)                          // the grey no-video screen fades in and out
