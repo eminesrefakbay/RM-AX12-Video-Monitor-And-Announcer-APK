@@ -36,8 +36,10 @@ public class MapPageTests {
         check(view.contains("var onError: ((Throwable) -> Unit)?") && view.contains("draw2d(c)") && page.contains("guarded { layout() }"), "drawing and layout errors are reported to the page");
 
         // ---- one tap swaps
-        check(page.contains("video.setOnClickListener { swap(false) }") && page.contains("map.setOnClickListener { swap(true) }"), "a tap on the small video window shows the video, a tap on the small map shows the map");
-        check(page.contains("dp(320), dp(180)") && page.contains("dp(260), dp(260)") && page.contains("map.inset = true") && page.contains("restoreVideo()"), "the small windows have fixed sizes and the video goes back to full screen");
+        check(page.contains("smallTouch(e) { swap(false) }") && page.contains("smallTouch(e) { swap(true) }"), "a tap on the small video window shows the video, a tap on the small map shows the map");
+        check(page.contains("map.inset = true") && page.contains("restoreVideo()") && page.contains("fun placeSmall()") && page.contains("fun resizeByGrip") && page.contains("ScaleGestureDetector"), "the small window can be dragged, resized by its corner or by two fingers, and the video goes back to full screen");
+        check(page.contains("\"mapWinX\"") && page.contains("\"mapWinY\"") && page.contains("\"mapWinW\"") && main.contains("fun mapClean()") && main.contains("extras.setQuiet(clean)") && main.contains("|| mapClean()"), "the place and size are remembered; the map page shows none of the cards, sticks, warning bar or approval chip");
+        check(page.contains("BUTTONS_SECONDS = 5") && page.contains("poke()") && page.contains("const val SMALL_BUTTON_DP = 40") && page.contains("t.maxLines = 1"), "the buttons are smaller, stay on one line and fade away after five seconds without a touch");
         check(page.contains("Prefs.setBool(activity, \"mapFocus\", toMap)"), "which one is large is remembered");
         check(page.contains("tr(\"Save this area for offline\")") && page.contains("tr(\"Follow aircraft\")") && page.contains("tr(\"Show home\")") && page.contains("tr(\"Range rings\")"), "the full map has the save, follow, home and rings buttons");
 

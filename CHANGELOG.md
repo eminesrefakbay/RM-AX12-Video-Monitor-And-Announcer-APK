@@ -12,6 +12,7 @@ The recorder is a second stream of the camera, so measure the video delay with i
 the eight newest are kept, and it stops before the storage is full. A log now also stores its wall-clock start (started_ms); in the replay of a flight that has a recording made at the same time, a small
 window plays the footage in step with the 3D view (play, pause, seek and speed), can be dragged, resized and nudged 0.1 s earlier or later.
 New third page, Map + video (menu tile Map + video): a live north-up map with the home point, the track flown, the aircraft and range rings, together with the video. One fills the screen and the other
+Map + video page: no cards, sticks, warning bar or approval chip over the picture; the small window can be dragged, resized by its corner or with two fingers (place and size are remembered); the buttons are smaller and fade away after five seconds, a touch of the map brings them back.
 is a small window; a tap on the small window swaps them, and the choice is remembered. With the map large there are buttons for the kind of map (street, satellite, terrain), Save this area for offline
 (fetches the tiles around the view into the cache the replay map also uses), Follow aircraft, Show home, Range rings and zoom; the map can be dragged and pinched. With the video large the map is a small window
 that follows the aircraft. The camera is not restarted by a swap. Without a network only tiles already in the cache are shown, so save the area at home or at the field first.

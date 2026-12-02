@@ -7,10 +7,15 @@ package dev.ax12.announcer
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -30,6 +35,26 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     private val homeChip = TextView(activity)
     private val heightChip = TextView(activity)
     private val typeButton: TextView
+    private val buttonGroups = ArrayList<View>()                // the buttons that fade away after a few seconds
+    private var lastTouchAt = SystemClock.elapsedRealtime()
+    private var buttonsShown = true
+    private val grip = object : View(activity) {                 // the corner that is dragged to resize the small window
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val tri = Path()
+        override fun onDraw(c: Canvas) {
+            paint.color = 0xCCFFFFFF.toInt()
+            tri.reset()
+            tri.moveTo(width.toFloat(), 0f); tri.lineTo(width.toFloat(), height.toFloat()); tri.lineTo(0f, height.toFloat()); tri.close()
+            c.drawPath(tri, paint)
+        }
+    }
+    private var downX = 0f
+    private var downY = 0f
+    private var startLeft = 0
+    private var startTop = 0
+    private var startW = 0
+    private var moved = false
+    private var pinching = false
     private val density = activity.resources.displayMetrics.density
     private var shown = false
     private var suspended = false
@@ -46,22 +71,23 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     private fun button(text: String, click: (TextView) -> Unit): TextView {
         val t = TextView(activity)
         t.text = text
-        t.textSize = 16f
+        t.textSize = 13f
         t.setTypeface(null, Typeface.BOLD)
         t.setTextColor(Color.WHITE)
         t.gravity = Gravity.CENTER
-        t.minHeight = dp(CardStyle.MIN_TOUCH_DP)
-        t.setPadding(dp(16), 0, dp(16), 0)
+        t.maxLines = 1
+        t.minHeight = dp(SMALL_BUTTON_DP)
+        t.setPadding(dp(12), 0, dp(12), 0)
         t.background = CardStyle.buttonBackground(density)
         t.isClickable = true
-        t.setOnClickListener { click(t) }
+        t.setOnClickListener { poke(); click(t) }
         return t
     }
 
     private fun chip(t: TextView) {
-        t.textSize = 16f
+        t.textSize = 14f
         t.setTextColor(Color.WHITE)
-        t.setPadding(dp(16), dp(8), dp(16), dp(8))
+        t.setPadding(dp(12), dp(4), dp(12), dp(4))
         t.background = CardStyle.panelBackground(density, 0xD90A0E12.toInt(), solid = true)
     }
 
@@ -97,6 +123,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         bottom.orientation = LinearLayout.VERTICAL
         bottom.addView(row1, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).also { it.bottomMargin = dp(8) })
         bottom.addView(row2)
+        buttonGroups.add(bottom)
         controls.addView(bottom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).also { it.leftMargin = dp(24); it.bottomMargin = dp(24) })
 
         val zoom = LinearLayout(activity)
@@ -105,9 +132,10 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         plus.contentDescription = tr("Zoom in")
         val minus = button("-") { map.zoomBy(1.0 / 1.5) }
         minus.contentDescription = tr("Zoom out")
-        zoom.addView(plus, LinearLayout.LayoutParams(dp(CardStyle.MIN_TOUCH_DP), dp(CardStyle.MIN_TOUCH_DP)).also { it.bottomMargin = dp(8) })
-        zoom.addView(minus, LinearLayout.LayoutParams(dp(CardStyle.MIN_TOUCH_DP), dp(CardStyle.MIN_TOUCH_DP)))
-        controls.addView(zoom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).also { it.rightMargin = dp(24); it.topMargin = dp(72) })
+        zoom.addView(plus, LinearLayout.LayoutParams(dp(SMALL_BUTTON_DP), dp(SMALL_BUTTON_DP)).also { it.bottomMargin = dp(8) })
+        zoom.addView(minus, LinearLayout.LayoutParams(dp(SMALL_BUTTON_DP), dp(SMALL_BUTTON_DP)))
+        buttonGroups.add(zoom)
+        controls.addView(zoom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).also { it.rightMargin = dp(24); it.topMargin = dp(24) })
     }
 
     /** Adds the map and its buttons to the screen: the map just above the video, the buttons above everything of the video page. */
@@ -116,7 +144,11 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         border.visibility = View.GONE
         border.isClickable = false
         border.background = GradientDrawable().also { it.setColor(Color.TRANSPARENT); it.setStroke((3f * density).toInt(), Color.WHITE) }
-        frame.addView(border, FrameLayout.LayoutParams(dp(320), dp(180), Gravity.BOTTOM or Gravity.END))
+        frame.addView(border, FrameLayout.LayoutParams(dp(320), dp(180), Gravity.TOP or Gravity.START))
+        grip.visibility = View.GONE
+        grip.elevation = dp(6).toFloat()
+        grip.setOnTouchListener { _, e -> resizeByGrip(e); true }
+        frame.addView(grip, FrameLayout.LayoutParams(dp(GRIP_DP), dp(GRIP_DP), Gravity.TOP or Gravity.START))
         frame.addView(controls, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
     }
 
@@ -153,6 +185,8 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         if (!active) {
             map.visibility = View.GONE
             controls.visibility = View.GONE
+            grip.visibility = View.GONE
+            map.setOnTouchListener(null)
             restoreVideo()
             return
         }
@@ -162,28 +196,28 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
             map.elevation = 0f
             map.inset = false
             map.setOnClickListener(null)
-            val lp = FrameLayout.LayoutParams(dp(320), dp(180), Gravity.BOTTOM or Gravity.END)
-            lp.rightMargin = dp(24)
-            lp.bottomMargin = dp(24)
-            video.layoutParams = lp
+            map.setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_DOWN) poke(); false }
             video.elevation = dp(4).toFloat()
-            border.layoutParams = FrameLayout.LayoutParams(lp).also { it.gravity = Gravity.BOTTOM or Gravity.END }
-            border.elevation = dp(5).toFloat()
-            border.visibility = View.VISIBLE
-            video.setOnClickListener { swap(false) }
+            video.setOnTouchListener { _, e -> smallTouch(e) { swap(false) } }
+            small = video
+            smallAspect = 9f / 16f
             controls.visibility = View.VISIBLE
+            poke()
         } else {
             restoreVideo()
-            val lp = FrameLayout.LayoutParams(dp(260), dp(260), Gravity.BOTTOM or Gravity.START)
-            lp.leftMargin = dp(24)
-            lp.bottomMargin = dp(24)
-            map.layoutParams = lp
             map.elevation = dp(4).toFloat()
             map.inset = true
             map.follow = true
-            map.setOnClickListener { swap(true) }
+            map.setOnClickListener(null)
+            map.setOnTouchListener { _, e -> smallTouch(e) { swap(true) } }
+            small = map
+            smallAspect = 3f / 4f
             controls.visibility = View.GONE
         }
+        placeSmall()
+        border.elevation = dp(5).toFloat()
+        border.visibility = View.VISIBLE
+        grip.visibility = View.VISIBLE
     }
 
     private fun restoreVideo() {
@@ -191,7 +225,118 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         video.elevation = 0f
         border.visibility = View.GONE
         video.setOnClickListener(null)
+        video.setOnTouchListener(null)
         video.isClickable = false
+    }
+
+    // ------------------------------------------------------------------ the small window: move it, make it bigger or smaller
+
+    private var small: View? = null
+    private var smallAspect = 9f / 16f
+
+    private fun frameW(): Int = if (frame.width > 0) frame.width else activity.resources.displayMetrics.widthPixels
+    private fun frameH(): Int = if (frame.height > 0) frame.height else activity.resources.displayMetrics.heightPixels
+
+    private fun winWidth(): Int = (frameW() * Prefs.int(activity, "mapWinW", 25).coerceIn(10, 60) / 100f).toInt()
+
+    /** Puts the small window (and its frame and corner) where the person left it; the first time it is in the bottom right corner. */
+    private fun placeSmall() {
+        val v = small ?: return
+        val w = winWidth()
+        val h = (w * smallAspect).toInt()
+        val fx = Prefs.int(activity, "mapWinX", -1)
+        val fy = Prefs.int(activity, "mapWinY", -1)
+        val maxX = (frameW() - w).coerceAtLeast(0)
+        val maxY = (frameH() - h).coerceAtLeast(0)
+        val x = if (fx < 0) maxX - dp(24) else (frameW() * fx / 1000f).toInt()
+        val y = if (fy < 0) maxY - dp(24) else (frameH() * fy / 1000f).toInt()
+        setBox(v, x.coerceIn(0, maxX), y.coerceIn(0, maxY), w, h)
+    }
+
+    private fun setBox(v: View, x: Int, y: Int, w: Int, h: Int) {
+        val lp = FrameLayout.LayoutParams(w, h, Gravity.TOP or Gravity.START)
+        lp.leftMargin = x
+        lp.topMargin = y
+        v.layoutParams = lp
+        border.layoutParams = FrameLayout.LayoutParams(lp)
+        val g = FrameLayout.LayoutParams(dp(GRIP_DP), dp(GRIP_DP), Gravity.TOP or Gravity.START)
+        g.leftMargin = x + w - dp(GRIP_DP)
+        g.topMargin = y + h - dp(GRIP_DP)
+        grip.layoutParams = g
+    }
+
+    private fun saveBox(x: Int, y: Int, w: Int) {
+        Prefs.setInt(activity, "mapWinX", (x * 1000f / frameW()).toInt().coerceIn(0, 1000))
+        Prefs.setInt(activity, "mapWinY", (y * 1000f / frameH()).toInt().coerceIn(0, 1000))
+        Prefs.setInt(activity, "mapWinW", Math.round(w * 100f / frameW()).coerceIn(10, 60))
+    }
+
+    private val pinchSize = ScaleGestureDetector(activity, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScaleBegin(d: ScaleGestureDetector): Boolean { pinching = true; return true }
+        override fun onScale(d: ScaleGestureDetector): Boolean {
+            resizeTo((winWidth() * d.scaleFactor).toInt())
+            return true
+        }
+    })
+
+    private fun resizeTo(widthPx: Int) {
+        val v = small ?: return
+        val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
+        val w = widthPx.coerceIn((frameW() * 0.10f).toInt(), (frameW() * 0.60f).toInt())
+        val h = (w * smallAspect).toInt()
+        val x = lp.leftMargin.coerceIn(0, (frameW() - w).coerceAtLeast(0))
+        val y = lp.topMargin.coerceIn(0, (frameH() - h).coerceAtLeast(0))
+        setBox(v, x, y, w, h)
+        saveBox(x, y, w)
+    }
+
+    /** A finger on the small window: a tap swaps, a drag moves it, two fingers resize it. */
+    private fun smallTouch(e: MotionEvent, onTap: () -> Unit): Boolean {
+        val v = small ?: return false
+        val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return false
+        pinchSize.onTouchEvent(e)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; startLeft = lp.leftMargin; startTop = lp.topMargin; moved = false; pinching = false }
+            MotionEvent.ACTION_MOVE -> if (!pinching && e.pointerCount == 1) {
+                val dx = e.rawX - downX
+                val dy = e.rawY - downY
+                if (moved || Math.abs(dx) > dp(8) || Math.abs(dy) > dp(8)) {
+                    moved = true
+                    val x = (startLeft + dx).toInt().coerceIn(0, (frameW() - lp.width).coerceAtLeast(0))
+                    val y = (startTop + dy).toInt().coerceIn(0, (frameH() - lp.height).coerceAtLeast(0))
+                    setBox(v, x, y, lp.width, lp.height)
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                if (pinching) { /* the size is already saved */ }
+                else if (moved) {
+                    val l = v.layoutParams as FrameLayout.LayoutParams
+                    saveBox(l.leftMargin, l.topMargin, l.width)
+                } else onTap()
+                pinching = false
+            }
+        }
+        return true
+    }
+
+    private fun resizeByGrip(e: MotionEvent) {
+        val v = small ?: return
+        val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downX = e.rawX; startW = lp.width }
+            MotionEvent.ACTION_MOVE -> resizeTo(startW + (e.rawX - downX).toInt())
+        }
+    }
+
+    // ------------------------------------------------------------------ the buttons fade away after five seconds
+
+    /** A touch of the map or a button: the buttons are there, and stay for five more seconds. */
+    private fun poke() {
+        lastTouchAt = SystemClock.elapsedRealtime()
+        if (!buttonsShown) {
+            buttonsShown = true
+            for (g in buttonGroups) g.visibility = View.VISIBLE
+        }
     }
 
     /** Called on every tick of the screen: redraws the map about ten times a second and refreshes the two chips. */
@@ -200,6 +345,10 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         val now = SystemClock.elapsedRealtime()
         if (now - lastUpdate < 100) return
         lastUpdate = now
+        if (mapFocus && buttonsShown && now - lastTouchAt > BUTTONS_SECONDS * 1000L) {
+            buttonsShown = false
+            for (g in buttonGroups) g.visibility = View.GONE
+        }
         guarded {
             map.bind(fs)
             map.invalidate()
@@ -213,4 +362,10 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     }
 
     fun close() { map.close() }
+
+    private companion object {
+        const val SMALL_BUTTON_DP = 40       // the buttons of the map are smaller than the 48 dp of the rest: they sit on the map and fade away
+        const val GRIP_DP = 28
+        const val BUTTONS_SECONDS = 5
+    }
 }

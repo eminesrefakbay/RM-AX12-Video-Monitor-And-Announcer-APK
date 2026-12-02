@@ -1033,6 +1033,9 @@ class MainActivity : Activity() {
     }
 
     /** 20 times a second: NO VIDEO panel, then the rules, statistics, logs and debug panels from the samples the radio thread queued. */
+    private var mapCleanShown = false
+    private fun mapClean(): Boolean = mapPageOn && replay == null
+
     private val tick = object : Runnable {
         override fun run() {
             val now = SystemClock.elapsedRealtime()
@@ -1126,6 +1129,13 @@ class MainActivity : Activity() {
             }
             // while the radio link comes up (about 12 s): say so, count the seconds, and say what to check if it takes long
             if (replay != null) replayStep(now)
+            val clean = mapClean()                           // the map page shows no cards, sticks, warning bar or approval chip
+            if (clean != mapCleanShown) {
+                mapCleanShown = clean
+                fader.set(sticksView, sticksEnabled && !clean)
+                extras.setQuiet(clean)
+            }
+            if (clean) warningText.visibility = View.GONE
             extras.clock(now)                                // the approval window: the chip and the spoken warnings
             val connecting = (sdkStarting || sdkRunning) && !StartupState.connected && !testVisible && sdkError == null && replay == null
             fader.set(connectBanner.view, connecting)
@@ -1709,7 +1719,7 @@ class MainActivity : Activity() {
         extras.replayMode(false)
         replayCardsOn = true
         replayMarks = null
-        fader.set(sticksView, sticksEnabled)
+        fader.set(sticksView, sticksEnabled && !mapClean())
         radarView.bind(flightStats)                                       // the live cards come back on the next tick
         chartView.bind(chartModel)
     }
@@ -1993,7 +2003,7 @@ class MainActivity : Activity() {
     private fun updateTiles(numbers: Map<String, Double>, texts: Map<String, String>, now: Long,
                             fs: FlightStats = flightStats, chart: ChartModel = chartModel, sampleChart: Boolean = true) {
         if (sampleChart) chart.sample(numbers, now)
-        val cardsOff = replay != null && !replayCardsOn            // the Cards button of the replay
+        val cardsOff = (replay != null && !replayCardsOn) || mapClean()            // the Cards button of the replay
         val showChart = chartOn && chart.names.isNotEmpty() && !cardsOff
         fader.set(chartView, showChart)
         if (showChart) chartView.refresh(now)
@@ -2013,7 +2023,7 @@ class MainActivity : Activity() {
 
         val cm = checkModel
         checkCard.update(flightStats.armed())               // an armed aircraft ends the pre-flight period: the card is back for the next one
-        val showCheck = checkOn && cm != null && (!fs.armed() || editingLayout) && (!cm.allUnknown() || editingLayout) && checkCard.allowed(editingLayout) && replay == null
+        val showCheck = checkOn && cm != null && (!fs.armed() || editingLayout) && (!cm.allUnknown() || editingLayout) && checkCard.allowed(editingLayout) && replay == null && !mapClean()
         fader.set(checkView, showCheck)
         if (showCheck && cm != null) {
             val rows = ArrayList<ChecklistView.Row>()

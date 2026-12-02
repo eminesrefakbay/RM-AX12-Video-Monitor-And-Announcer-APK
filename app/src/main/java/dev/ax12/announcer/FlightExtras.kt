@@ -40,6 +40,7 @@ class FlightExtras(
     private var book = PackBook.decode(Prefs.packBookText(activity))
     private val card = LinkLossCard(activity)
     private val chip = WindowChip(activity)
+    private var quiet = false
     private val reserveCard = ReserveCard(activity)
     private val learner = ReturnReserve.Learner()
     private val watcher = ReturnReserve.Watcher()
@@ -72,6 +73,12 @@ class FlightExtras(
         val lp = chip.view.layoutParams as? FrameLayout.LayoutParams ?: return
         lp.rightMargin = dp(if (on) 76 else 8)
         chip.view.layoutParams = lp
+    }
+
+    /** The map page keeps the picture clean: the approval-window chip stays away (its spoken warnings go on). */
+    fun setQuiet(on: Boolean) {
+        quiet = on
+        if (on) chip.hide()
     }
 
     private fun code(): String = Lang.speechCode(activity)
@@ -305,6 +312,7 @@ class FlightExtras(
             else -> 0
         }
         chip.show(window.chipText(sec), level)
+        if (quiet) chip.hide()
         val speech = Prefs.bool(activity, "winSpeech", true)
         if (armed && speech) {
             if (armedEdge && st != ApprovalWindow.State.OPEN) speaker.say(ApprovalWindow.outsideSpeech(code()), true)
