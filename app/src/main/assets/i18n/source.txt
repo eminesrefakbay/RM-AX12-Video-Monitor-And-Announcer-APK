@@ -209,6 +209,7 @@ Map area partly saved: {0} tiles, some could not be fetched
 A download is already running
 Download stopped: {0} of {1} tiles saved
 Waiting for the GPS position
+No GPS position: showing a saved area
 Tick the values to write into each flight log.
 A replay needs these values and cannot show everything without them: {0}
 Replay set
@@ -548,6 +549,7 @@ Too many tiles ({0}, the most is {1}): use a smaller radius or less detail
 About {0} tiles, {1}
 Download a map area
 Download
+Show on the map
 Downloading the map
 {0} of {1} tiles
 No video

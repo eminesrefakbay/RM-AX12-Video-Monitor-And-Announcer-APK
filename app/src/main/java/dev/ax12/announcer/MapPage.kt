@@ -355,6 +355,10 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         guarded {
             map.bind(fs)
             map.feed(numbers)
+            if (!map.placeKnown()) {
+                val a = MapDownload.parseCoordinates(Prefs.string(activity, "mapArea", ""))
+                if (a != null) map.goTo(a[0], a[1], true)           // no GPS position: show the area downloaded last
+            }
             map.invalidate()
             if (mapFocus) {
                 val d = fs.distanceNow()
@@ -429,17 +433,26 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
             .setView(sv)
             .setNegativeButton(tr("Cancel"), null)
             .setPositiveButton(tr("Download"), null)
+            .setNeutralButton(tr("Show on the map"), null)
             .create()
         Immersive.show(dlg)
         dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val p = plan()
             if (p == null) { Toasts.make(activity, info.text.toString(), Toast.LENGTH_LONG).show(); return@setOnClickListener }
+            val c = MapDownload.parseCoordinates(center.text.toString())!!
             dlg.dismiss()
-            runDownload(p)
+            runDownload(p, c)
+        }
+        dlg.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+            val c = MapDownload.parseCoordinates(center.text.toString())
+            if (c == null) { Toasts.make(activity, tr("Type the center as latitude, longitude, for example 36.8121, 34.6415"), Toast.LENGTH_LONG).show(); return@setOnClickListener }
+            Prefs.setString(activity, "mapArea", MapDownload.coordinatesText(c[0], c[1]))
+            dlg.dismiss()
+            map.goTo(c[0], c[1])
         }
     }
 
-    private fun runDownload(p: MapDownload.Plan) {
+    private fun runDownload(p: MapDownload.Plan, center: DoubleArray) {
         val dlg = Sunlight.builder(activity)
             .setTitle(tr("Downloading the map"))
             .setMessage(tr("{0} of {1} tiles", 0, p.total))
@@ -450,6 +463,8 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         dlg.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener { map.cancelDownload(); it.isEnabled = false }
         map.downloadTiles(p.tiles, { n, total -> dlg.setMessage(tr("{0} of {1} tiles", n, total)) }) { text ->
             dlg.dismiss()
+            Prefs.setString(activity, "mapArea", MapDownload.coordinatesText(center[0], center[1]))      // the map goes to this area when there is no GPS position
+            map.goTo(center[0], center[1])
             Toasts.make(activity, text, Toast.LENGTH_LONG).show()
         }
     }

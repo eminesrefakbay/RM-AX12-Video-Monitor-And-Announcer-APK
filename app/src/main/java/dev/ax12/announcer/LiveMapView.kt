@@ -139,6 +139,7 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
         val sats = v["sats"]
         val fix = lat != null && lon != null && (sats == null || sats >= 5) && !(lat == 0.0 && lon == 0.0)
         if (!fix) return
+        if (!preSet && autoBrowse) { autoBrowse = false; follow = true }
         if (!preSet || Math.hypot(MapTiles.eastM(preLat, preLon, lon!!), MapTiles.northM(preLat, lat!!)) > 20000.0) {
             preSet = true
             preLat = lat!!
@@ -152,6 +153,54 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
     }
 
     private fun homed(): Boolean = stats?.hasHome() == true
+
+    // Looking at a place without any GPS position (a downloaded area, a typed position): the map then uses that place as its reference and draws no aircraft.
+    private var browseSet = false
+    private var autoBrowse = false             // the place was chosen by the app (the last downloaded area), so the first GPS fix takes the view over
+    private var browseLat = 0.0
+    private var browseLon = 0.0
+    // the reference the view centre (cx, cy) is measured from; when the reference changes (a fix arrives, the flight starts) the centre is converted
+    private var anchorSet = false
+    private var anchorLat = 0.0
+    private var anchorLon = 0.0
+
+    private fun hasPlace(): Boolean = homed() || preSet || browseSet
+
+    private fun refLat(): Double = if (homed()) stats!!.homeLat() else if (preSet) preLat else browseLat
+    private fun refLon(): Double = if (homed()) stats!!.homeLon() else if (preSet) preLon else browseLon
+
+    /** Keeps the view where it is on the ground when the reference point changes. */
+    private fun rebase() {
+        if (!hasPlace()) return
+        val lat = refLat()
+        val lon = refLon()
+        if (anchorSet && (anchorLat != lat || anchorLon != lon)) {
+            val cLat = latOf(cy, anchorLat)
+            val cLon = lonOf(cx, anchorLat, anchorLon)
+            cx = MapTiles.eastM(lat, lon, cLon)
+            cy = MapTiles.northM(lat, cLat)
+        }
+        anchorSet = true
+        anchorLat = lat
+        anchorLon = lon
+    }
+
+    /** Moves the view to a position and stops following the aircraft. Works without a GPS position: the map then shows that place by itself. */
+    fun goTo(lat: Double, lon: Double, automatic: Boolean = false) {
+        if (automatic) autoBrowse = true else autoBrowse = false
+        if (!hasPlace()) { browseSet = true; browseLat = lat; browseLon = lon; anchorSet = false }
+        rebase()
+        cx = MapTiles.eastM(refLat(), refLon(), lon)
+        cy = MapTiles.northM(refLat(), lat)
+        follow = false
+        invalidate()
+    }
+
+    /** true when the map shows a place but the aircraft has no position (so there is nothing to follow). */
+    /** true when the map has a place to show (an aircraft position or a chosen area). */
+    fun placeKnown(): Boolean = hasPlace()
+
+    fun browsing(): Boolean = browseSet && !homed() && !preSet
 
     /** Reads the kind of map from Settings > Overlays/Replay map (the same choice the 3D replay uses). */
     fun reloadSource() {
@@ -273,11 +322,10 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
      */
     fun saveArea(done: (String) -> Unit) {
         val fs = stats
-        if (saving || fs == null || !(fs.hasHome() || preSet)) { done(tr("No GPS position yet")); return }
-        val homeLat = if (fs.hasHome()) fs.homeLat() else preLat
-        val homeLon = if (fs.hasHome()) fs.homeLon() else preLon
-        val lat = homeLat + Math.toDegrees(cy / FlightPath.EARTH_M)
-        val lon = homeLon + Math.toDegrees(cx / (FlightPath.EARTH_M * Math.max(0.05, Math.cos(Math.toRadians(homeLat)))))
+        val here = centerLatLon()
+        if (saving || fs == null || here == null) { done(tr("No GPS position yet")); return }
+        val lat = here[0]
+        val lon = here[1]
         val tpl = template
         val top = MapTiles.maxZoomOf(type)
         saving = true
@@ -314,11 +362,9 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
 
     /** The position at the middle of the view, or null when there is no position yet. */
     fun centerLatLon(): DoubleArray? {
-        val fs = stats ?: return null
-        if (!(fs.hasHome() || preSet)) return null
-        val homeLat = if (fs.hasHome()) fs.homeLat() else preLat
-        val homeLon = if (fs.hasHome()) fs.homeLon() else preLon
-        return doubleArrayOf(latOf(cy, homeLat), lonOf(cx, homeLat, homeLon))
+        if (!hasPlace()) return null
+        rebase()
+        return doubleArrayOf(latOf(cy, refLat()), lonOf(cx, refLat(), refLon()))
     }
 
     /** Stops a running [downloadTiles] after the tile it is fetching. */
@@ -387,17 +433,19 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
         c.drawRect(0f, 0f, w, h, ground)
         val fs = stats
         val homed = fs != null && fs.hasHome()
-        if (fs == null || !(homed || preSet)) {
+        if (fs == null || !(homed || preSet || browseSet)) {
             textPaint.textSize = (if (inset) 12f else 20f) * density
             c.drawText(tr("Waiting for the GPS position"), w / 2, h / 2, textPaint)
             drawBorder(c, w, h)
             return
         }
-        val acE = if (homed) fs.eastM() else preE
-        val acN = if (homed) fs.northM() else preN
-        if (follow) { cx = acE; cy = acN }
-        val homeLat = if (homed) fs.homeLat() else preLat
-        val homeLon = if (homed) fs.homeLon() else preLon
+        rebase()
+        val hasAircraft = homed || preSet
+        val acE = if (homed) fs.eastM() else if (preSet) preE else 0.0
+        val acN = if (homed) fs.northM() else if (preSet) preN else 0.0
+        if (follow && hasAircraft) { cx = acE; cy = acN }
+        val homeLat = refLat()
+        val homeLon = refLon()
         val s = if (inset) INSET_SCALE.coerceAtMost(scale) else scale
         val ccx = cx
         val ccy = cy
@@ -468,6 +516,16 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
             c.drawCircle(hx, hy, 12f * unit, ringStroke(3f * unit))
         }
         val hdg = (if (homed) fs.headingDeg() else preHeading).let { if (it.isNaN()) 0.0 else it }
+        if (!hasAircraft) {
+            textPaint.textSize = (if (inset) 11f else 14f) * density
+            val msg = tr("No GPS position: showing a saved area")
+            val tw = textPaint.measureText(msg) + 16f * density
+            c.drawRect(w / 2 - tw / 2, 0f, w / 2 + tw / 2, 24f * density, shade)
+            c.drawText(msg, w / 2, 17f * density, textPaint)
+            drawCredit(c, w, h)
+            drawBorder(c, w, h)
+            return
+        }
         c.save()
         c.translate(ax, ay)
         c.rotate(hdg.toFloat())
@@ -482,14 +540,17 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
         c.drawPath(path, ringStroke(2f * unit))
         c.restore()
 
-        // ---- the credit line, as the map's licence asks
-        if (!inset) {
-            textPaint.textSize = 11f * density
-            val tw = textPaint.measureText(credit) + 16f * density
-            c.drawRect(w / 2 - tw / 2, h - 20f * density, w / 2 + tw / 2, h, shade)
-            c.drawText(credit, w / 2, h - 6f * density, textPaint)
-        }
+        drawCredit(c, w, h)
         drawBorder(c, w, h)
+    }
+
+    /** The credit line, as the map's licence asks. */
+    private fun drawCredit(c: Canvas, w: Float, h: Float) {
+        if (inset) return
+        textPaint.textSize = 11f * density
+        val tw = textPaint.measureText(credit) + 16f * density
+        c.drawRect(w / 2 - tw / 2, h - 20f * density, w / 2 + tw / 2, h, shade)
+        c.drawText(credit, w / 2, h - 6f * density, textPaint)
     }
 
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).also { it.style = Paint.Style.STROKE; it.color = Color.WHITE }

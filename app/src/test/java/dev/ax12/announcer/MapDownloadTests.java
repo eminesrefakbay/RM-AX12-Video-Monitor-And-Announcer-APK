@@ -73,6 +73,8 @@ public class MapDownloadTests {
         check(page.contains("MapDownload.parseCoordinates") && page.contains("MapDownload.plan(") && page.contains("fun openDownload()") && page.contains("map.downloadTiles"), "the dialog uses the tested logic");
         check(view.contains("fun downloadTiles(") && view.contains("fun cancelDownload()") && view.contains("fun centerLatLon()"), "the map view fetches and can stop");
         check(panel.contains("host.openMapDownload()") && main.contains("override fun openMapDownload()"), "Settings opens the download");
+        check(view.contains("fun goTo(") && view.contains("browseSet") && view.contains("private fun rebase()") && page.contains("map.goTo(") && page.contains("\"mapArea\""), "the map can show a saved area without a GPS position");
+        check(read(dir + "SettingsFile.java").contains("s(\"mapArea\")") && read(dir + "SettingsFile.java").contains("d(\"mapArea\""), "the settings file knows mapArea");
         System.out.println("MapDownloadTests: " + checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
     }

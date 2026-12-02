@@ -36,7 +36,7 @@ public final class SettingsFile {
         s("language"); s("speechLanguage"); s("updateChannel"); s("camera");
         i("rotation", 0, 270); b("fill"); b("latRecord"); b("latQuiet"); b("lat720"); b("latSurface"); i("recMode", 0, 2); i("recTurn", 0, 270); b("mapPage"); b("mapFocus"); b("mapPageGuard"); i("mapWinX", -1, 1000); i("mapWinY", -1, 1000); i("mapWinW", 10, 60); i("videoSyncMs", -5000, 5000); i("wizardPage", 0, 7); b("wizardOn");
         // screen
-        b("menuAlways"); b("splashOn"); b("updateAuto"); i("replayModel", 0, 1); i("replayTrail", 0, 2); i("fpvTilt", -10, 70); b("mapOn"); i("mapType", 0, 3); s("mapUrl"); s("mapCredit"); i("mapRelief", 0, 3); b("mapFit");
+        b("menuAlways"); b("splashOn"); b("updateAuto"); i("replayModel", 0, 1); i("replayTrail", 0, 2); i("fpvTilt", -10, 70); b("mapOn"); i("mapType", 0, 3); s("mapUrl"); s("mapCredit"); s("mapArea"); i("mapRelief", 0, 3); b("mapFit");
         // sticks, bars, warning bar
         b("sticksOn"); i("sticksSize", 0, 2); i("sticksPos", 0, 4); i("sticksOpacity", 0, 2);
         i("stickMode", 1, 4); i("stickRoll", 1, 16); i("stickPitch", 1, 16); i("stickThrottle", 1, 16); i("stickYaw", 1, 16); i("stickInvert", 0, 15);
@@ -67,7 +67,7 @@ public final class SettingsFile {
     static {
         d("language", "auto"); d("speechLanguage", "same"); d("updateChannel", "stable");
         d("rotation", 0); d("fill", false); d("latRecord", false); d("latQuiet", false); d("lat720", false); d("latSurface", false); d("recMode", 0); d("recTurn", 270); d("mapPage", false); d("mapPageGuard", false); d("mapWinX", -1); d("mapWinY", -1); d("mapWinW", 25); d("mapFocus", true); d("videoSyncMs", 0); d("wizardPage", 0); d("wizardOn", false);
-        d("menuAlways", false); d("splashOn", true); d("updateAuto", true); d("replayModel", 0); d("replayTrail", 0); d("fpvTilt", 25); d("mapOn", true); d("mapType", 0); d("mapUrl", ""); d("mapCredit", ""); d("mapRelief", 1); d("mapFit", true); d("reserveOn", false); d("reserveSize", 1); d("reserveOpacity", 1); d("reserveHide", 2); d("reservePos", 0); d("sdkLink", 0); d("layoutWithAircraft", true);
+        d("menuAlways", false); d("splashOn", true); d("updateAuto", true); d("replayModel", 0); d("replayTrail", 0); d("fpvTilt", 25); d("mapOn", true); d("mapType", 0); d("mapUrl", ""); d("mapCredit", ""); d("mapArea", ""); d("mapRelief", 1); d("mapFit", true); d("reserveOn", false); d("reserveSize", 1); d("reserveOpacity", 1); d("reserveHide", 2); d("reservePos", 0); d("sdkLink", 0); d("layoutWithAircraft", true);
         d("sticksOn", false); d("sticksSize", 1); d("sticksPos", 0); d("sticksOpacity", 1);
         d("stickMode", 2); d("stickRoll", 1); d("stickPitch", 2); d("stickThrottle", 3); d("stickYaw", 4); d("stickInvert", 0);
         d("barsOn", true); d("warnBarOn", true); d("warnBarPos", 0);
@@ -209,6 +209,7 @@ public final class SettingsFile {
         if (key.equals("trkAddr")) return value.isEmpty() || value.matches("([0-9A-F]{2}:){5}[0-9A-F]{2}") ? value : null;
         if (key.equals("trkName")) return value.length() <= 32 && value.matches("[^\\p{Cntrl}]*") ? value : null;
         if (key.equals("mapUrl")) return value.isEmpty() || MapTiles.validTemplate(value) ? value : null;
+        if (key.equals("mapArea")) return value.isEmpty() || MapDownload.parseCoordinates(value) != null ? value : null;
         if (key.equals("mapCredit")) return value.length() <= 80 && value.matches("[^\\p{Cntrl}]*") ? value : null;
         if (key.equals("logFields")) return value.isEmpty() ? value : (LogFields.parse(value).isEmpty() ? null : LogFields.join(LogFields.parse(value)));
         if (key.equals("packs")) return Packs.parseStrict(value) != null ? value : null;

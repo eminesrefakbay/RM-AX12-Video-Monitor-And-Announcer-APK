@@ -48,7 +48,7 @@ public class MapPageTests {
         // ---- the map view
         check(view.contains("MapTiles.cachePath(tpl, t)") && view.contains("maptiles"), "the live map reads and fills the same tile cache as the replay map");
         check(view.contains("MapTiles.creditFor(") && view.contains("c.drawText(credit"), "the credit line of the map is drawn");
-        check(view.contains("fs.trailEast(i)") && view.contains("fs.headingDeg()") && view.contains("fs.homeLat()") && view.contains("hasHome()"), "it draws the home point, the track and the aircraft from the flight statistics, and waits for a GPS position");
+        check(view.contains("fs.trailEast(i)") && view.contains("fs.headingDeg()") && view.contains(".homeLat()") && view.contains("hasHome()"), "it draws the home point, the track and the aircraft from the flight statistics, and waits for a GPS position");
         check(view.contains("SAVE_LIMIT") && view.contains("MapTiles.cover(") && view.contains("MAX_TILE_BYTES"), "saving an area is bounded in tiles and in tile size");
         check(view.contains("if (inset) return false"), "the small map takes a tap only, no dragging");
 
