@@ -17,6 +17,8 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import android.widget.Button
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -114,6 +116,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
             Toasts.make(activity, tr("Saving the map of this area for use without a network..."), Toast.LENGTH_SHORT).show()
             map.saveArea { text -> Toasts.make(activity, text, Toast.LENGTH_LONG).show() }
         }, gap())
+        row1.addView(button(tr("Download area...")) { openDownload() }, gap())
         val row2 = LinearLayout(activity)
         row2.orientation = LinearLayout.HORIZONTAL
         row2.addView(button(tr("Follow aircraft")) { map.followAircraft() }, gap())
@@ -359,6 +362,95 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
                 homeChip.text = tr("Home {0} m", if (d.isNaN()) "-" else Math.round(d).toString())
                 heightChip.text = tr("Height {0} m", if (h.isNaN()) "-" else Math.round(h).toString())
             }
+        }
+    }
+
+    /**
+     * The dialog for fetching a map area before the flight: a centre (typed or taken from the map), a radius and the sharpest zoom, with the number
+     * of tiles and the size shown before anything is downloaded.
+     */
+    fun openDownload() {
+        val pad = dp(16)
+        val box = LinearLayout(activity)
+        box.orientation = LinearLayout.VERTICAL
+        box.setPadding(pad, dp(8), pad, 0)
+        val label = { t: String -> TextView(activity).also { v -> v.text = t; v.textSize = 14f; v.setPadding(0, dp(8), 0, 0) } }
+        val field = { hint: String, text: String, type: Int -> EditText(activity).also { e -> e.setText(text); e.hint = hint; e.inputType = type; e.setSingleLine(true) } }
+        val here = map.centerLatLon()
+        val typeNow = map.mapType()
+        val top = MapTiles.maxZoomOf(typeNow)
+        val center = field("36.8121, 34.6415", if (here != null) MapDownload.coordinatesText(here[0], here[1]) else "", android.text.InputType.TYPE_CLASS_TEXT)
+        val radius = field("2", "2", android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val zoom = field(MapDownload.DEFAULT_MAX_ZOOM.toString(), Math.min(MapDownload.DEFAULT_MAX_ZOOM, top).toString(), android.text.InputType.TYPE_CLASS_NUMBER)
+        val info = TextView(activity)
+        info.textSize = 15f
+        info.setPadding(0, dp(12), 0, dp(4))
+        val useMap = Button(activity)
+        useMap.text = tr("Use the map center")
+        useMap.setOnClickListener {
+            val c = map.centerLatLon()
+            if (c == null) Toasts.make(activity, tr("No GPS position yet"), Toast.LENGTH_SHORT).show()
+            else center.setText(MapDownload.coordinatesText(c[0], c[1]))
+        }
+        box.addView(label(tr("Center (latitude, longitude)")))
+        box.addView(center)
+        box.addView(useMap, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).also { it.topMargin = dp(6) })
+        box.addView(label(tr("Radius (km, 0.2 to 10)")))
+        box.addView(radius)
+        box.addView(label(tr("Most detail (zoom {0} to {1})", MapDownload.MIN_ZOOM, Math.max(MapDownload.MIN_ZOOM, top))))
+        box.addView(zoom)
+        box.addView(info)
+
+        // what the three boxes say, or null with the reason in the info line
+        fun plan(): MapDownload.Plan? {
+            val c = MapDownload.parseCoordinates(center.text.toString())
+            val r = MapDownload.parseRadiusKm(radius.text.toString())
+            if (c == null) { info.text = tr("Type the center as latitude, longitude, for example 36.8121, 34.6415"); return null }
+            if (r.isNaN()) { info.text = tr("The radius must be between 0.2 and 10 km"); return null }
+            val p = MapDownload.plan(c[0], c[1], r, MapDownload.parseMaxZoom(zoom.text.toString(), top), typeNow)
+            info.text = if (p.tooBig) tr("Too many tiles ({0}, the most is {1}): use a smaller radius or less detail", p.total, MapDownload.MAX_TILES)
+                        else tr("About {0} tiles, {1}", p.total, MapDownload.sizeText(p.estimatedBytes))
+            return if (p.tooBig) null else p
+        }
+        val watcher = object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { plan() }
+        }
+        center.addTextChangedListener(watcher)
+        radius.addTextChangedListener(watcher)
+        zoom.addTextChangedListener(watcher)
+        plan()
+
+        val sv = android.widget.ScrollView(activity)
+        sv.addView(box)
+        val dlg = Sunlight.builder(activity)
+            .setTitle(tr("Download a map area"))
+            .setView(sv)
+            .setNegativeButton(tr("Cancel"), null)
+            .setPositiveButton(tr("Download"), null)
+            .create()
+        Immersive.show(dlg)
+        dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val p = plan()
+            if (p == null) { Toasts.make(activity, info.text.toString(), Toast.LENGTH_LONG).show(); return@setOnClickListener }
+            dlg.dismiss()
+            runDownload(p)
+        }
+    }
+
+    private fun runDownload(p: MapDownload.Plan) {
+        val dlg = Sunlight.builder(activity)
+            .setTitle(tr("Downloading the map"))
+            .setMessage(tr("{0} of {1} tiles", 0, p.total))
+            .setCancelable(false)
+            .setNegativeButton(tr("Cancel"), null)
+            .create()
+        Immersive.show(dlg)
+        dlg.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener { map.cancelDownload(); it.isEnabled = false }
+        map.downloadTiles(p.tiles, { n, total -> dlg.setMessage(tr("{0} of {1} tiles", n, total)) }) { text ->
+            dlg.dismiss()
+            Toasts.make(activity, text, Toast.LENGTH_LONG).show()
         }
     }
 

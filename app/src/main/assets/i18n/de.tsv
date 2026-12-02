@@ -1127,3 +1127,19 @@ Battery: {0} V	Akku: {0} V
 Battery: none yet	Akku: noch keiner
 GPS: {0} satellites	GPS: {0} Satelliten
 GPS: none yet	GPS: noch keins
+A download is already running	Es läuft bereits ein Download
+Download stopped: {0} of {1} tiles saved	Download gestoppt: {0} von {1} Kacheln gespeichert
+Download area...	Bereich laden...
+Use the map center	Kartenmitte verwenden
+Center (latitude, longitude)	Mittelpunkt (Breite, Länge)
+Radius (km, 0.2 to 10)	Radius (km, 0,2 bis 10)
+Most detail (zoom {0} to {1})	Größte Detailstufe (Zoom {0} bis {1})
+Type the center as latitude, longitude, for example 36.8121, 34.6415	Mittelpunkt als Breite, Länge eingeben, zum Beispiel 36.8121, 34.6415
+The radius must be between 0.2 and 10 km	Der Radius muss zwischen 0,2 und 10 km liegen
+Too many tiles ({0}, the most is {1}): use a smaller radius or less detail	Zu viele Kacheln ({0}, höchstens {1}): kleineren Radius oder weniger Detail wählen
+About {0} tiles, {1}	Etwa {0} Kacheln, {1}
+Download a map area	Kartenbereich laden
+Download	Laden
+Downloading the map	Karte wird geladen
+{0} of {1} tiles	{0} von {1} Kacheln
+Download a map area...	Kartenbereich laden...

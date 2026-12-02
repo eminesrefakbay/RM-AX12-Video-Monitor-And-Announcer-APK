@@ -1127,3 +1127,19 @@ Battery: {0} V	电池: {0} V
 Battery: none yet	电池: 暂无
 GPS: {0} satellites	GPS: {0} 颗卫星
 GPS: none yet	GPS: 暂无
+A download is already running	已经有一个下载在进行
+Download stopped: {0} of {1} tiles saved	下载已停止：已保存 {0} 块，共 {1} 块
+Download area...	下载地图...
+Use the map center	使用地图中心
+Center (latitude, longitude)	中心（纬度，经度）
+Radius (km, 0.2 to 10)	离中心多远（公里，0.2 到 10）
+Most detail (zoom {0} to {1})	最大细节（缩放 {0} 到 {1}）
+Type the center as latitude, longitude, for example 36.8121, 34.6415	请按纬度，经度输入中心，例如 36.8121, 34.6415
+The radius must be between 0.2 and 10 km	距离要在 0.2 到 10 公里之间
+Too many tiles ({0}, the most is {1}): use a smaller radius or less detail	块数太多（{0}，最多 {1}）：请缩短距离或降低细节
+About {0} tiles, {1}	约 {0} 块，{1}
+Download a map area	下载地图
+Download	下载
+Downloading the map	正在下载地图
+{0} of {1} tiles	{0} / {1} 块
+Download a map area...	下载地图...

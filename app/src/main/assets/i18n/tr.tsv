@@ -1127,3 +1127,19 @@ Battery: {0} V	Batarya: {0} V
 Battery: none yet	Batarya: henüz yok
 GPS: {0} satellites	GPS: {0} uydu
 GPS: none yet	GPS: henüz yok
+A download is already running	Zaten bir indirme sürüyor
+Download stopped: {0} of {1} tiles saved	İndirme durduruldu: {1} parçadan {0} tanesi kaydedildi
+Download area...	Alan indir...
+Use the map center	Harita merkezini kullan
+Center (latitude, longitude)	Merkez (enlem, boylam)
+Radius (km, 0.2 to 10)	Yarıçap (km, 0,2 – 10)
+Most detail (zoom {0} to {1})	En ayrıntılı (yakınlık {0} – {1})
+Type the center as latitude, longitude, for example 36.8121, 34.6415	Merkezi enlem, boylam olarak yazın, örneğin 36.8121, 34.6415
+The radius must be between 0.2 and 10 km	Yarıçap 0,2 ile 10 km arasında olmalı
+Too many tiles ({0}, the most is {1}): use a smaller radius or less detail	Çok fazla parça ({0}, en fazla {1}): yarıçapı küçültün veya ayrıntıyı azaltın
+About {0} tiles, {1}	Yaklaşık {0} parça, {1}
+Download a map area	Harita alanı indir
+Download	İndir
+Downloading the map	Harita indiriliyor
+{0} of {1} tiles	{1} parçadan {0}
+Download a map area...	Harita alanı indir...

@@ -29,6 +29,7 @@
 **1.17.6: video kaydı ve Harita + video sayfası**
 
 * **Kurulum sihirbazı.** İlk açılışta metin yerine sekiz kısa, atlanabilir sayfa açılır: dil, görüntü (bakarak çevirin ve sığdırın), telsiz bağlantısı, hava aracı ve batarya (hücre sayısı bataryadan okunabilir), arm anahtarı (çevirin, uygulama kanalı ve eşikleri bulur) ve ses. Ayarlar > Hakkında bölümünden yeniden çalıştırılır.
+* **Uçuştan önce harita alanı indirme.** Harita sayfasındaki *Alan indir...* (ve Ayarlar > Ekran) yazılan veya yapıştırılan bir merkezi (`36.8121, 34.6415`), 0,2–10 km yarıçapı ve en ayrıntılı yakınlığı alır; indirmeden önce parça sayısını ve yaklaşık MB'ı gösterir, sonra en geniş yakınlıktan başlayarak parça parça indirir, İptal düğmesi vardır. En çok 3000 parça: açık harita sunucuları toplu indirmeyi istemez.
 * **Harita + video, üçüncü sayfa.** MENÜ'deki *Harita + video* kutucuğu canlı haritayı ve videoyu birlikte gösterir: biri ekranı kaplar, diğeri küçük penceredir; küçük pencereye dokunmak ikisini değiştirir (seçim hatırlanır). Bu sayfada görüntünün üstünde kart, stick, uyarı çubuğu ya da onay penceresi çipi yoktur.
 * **Video kaydı (test).** Ayarlar > Uzman > Video kaydı: Kapalı, Arm iken ya da video ekranında bir Kayıt düğmesi. Dosya temiz kamera görüntüsüdür (MP4) ve 3D tekrarda küçük bir pencerede uçuşla eş zamanlı oynar.
 

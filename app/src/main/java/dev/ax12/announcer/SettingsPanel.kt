@@ -84,6 +84,7 @@ interface SettingsHost {
     fun openAbout()
     fun openGuide()
     fun openWizard()
+    fun openMapDownload()
 
     // languages
     fun languageLabel(): String
@@ -678,6 +679,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
         }
         note(tr("How far the FPV camera of a quad looks up from its nose, in degrees (about the tilt of your real camera). In the FPV view you can also drag up or down to change it. Planes look along the nose."))
         valueRow(tr("Custom tile address"), host.mapCustomLabel()) { host.editMapSource() }
+        action(tr("Download a map area...")) { host.openMapDownload() }
         note(tr("The 3D replay lays a map on the ground: a street map from OpenStreetMap, a terrain map from OpenTopoMap, satellite pictures from Esri, or tiles from an address of your own. The tiles of a flight are loaded when you open its replay and kept on the radio, so the map shows at the field without a network. The tile servers see which area you look at. Check the terms of the one you use."))
         note(tr("Tap the top edge three times, away from MENU, to save a screenshot to Pictures/AX-HUD."))
     }

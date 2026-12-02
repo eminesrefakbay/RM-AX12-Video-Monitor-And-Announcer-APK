@@ -307,6 +307,61 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
         }
     }
 
+    @Volatile private var cancelled = false
+
+    /** The kind of map in use (MapTiles.STREET and so on), for the size estimate of a download. */
+    fun mapType(): Int = type
+
+    /** The position at the middle of the view, or null when there is no position yet. */
+    fun centerLatLon(): DoubleArray? {
+        val fs = stats ?: return null
+        if (!(fs.hasHome() || preSet)) return null
+        val homeLat = if (fs.hasHome()) fs.homeLat() else preLat
+        val homeLon = if (fs.hasHome()) fs.homeLon() else preLon
+        return doubleArrayOf(latOf(cy, homeLat), lonOf(cx, homeLat, homeLon))
+    }
+
+    /** Stops a running [downloadTiles] after the tile it is fetching. */
+    fun cancelDownload() { cancelled = true }
+
+    /**
+     * Fetches the given tiles into the cache, one at a time, skipping the ones already there. [progress] gets (done, total) on the main thread about
+     * every ten tiles; [done] gets a text for the screen. The list is the widest zoom first, so a download that stops early still gives a map.
+     */
+    fun downloadTiles(tiles: List<MapTiles.Tile>, progress: (Int, Int) -> Unit, done: (String) -> Unit) {
+        if (saving) { done(tr("A download is already running")); return }
+        val tpl = template
+        val total = tiles.size
+        cancelled = false
+        saving = true
+        try {
+            saver.execute {
+                var got = 0
+                var seen = 0
+                var misses = 0
+                var stopped = false
+                for (t in tiles) {
+                    if (cancelled) { stopped = true; break }
+                    val f = File(dir, MapTiles.cachePath(tpl, t))
+                    if (f.exists() || fetch(MapTiles.url(tpl, t), f)) { got++; misses = 0 } else { misses++; if (got == 0 && misses >= 3) break }
+                    seen++
+                    if (seen % 10 == 0) { val n = seen; main.post { progress(n, total) } }
+                }
+                val text = when {
+                    stopped -> tr("Download stopped: {0} of {1} tiles saved", got, total)
+                    got == 0 -> tr("No network")
+                    got == total -> tr("Map area saved: {0} tiles", got)
+                    else -> tr("Map area partly saved: {0} tiles, some could not be fetched", got)
+                }
+                saving = false
+                main.post { done(text) }
+            }
+        } catch (e: Exception) {
+            saving = false
+            done(tr("No network"))
+        }
+    }
+
     // ------------------------------------------------------------------ drawing
 
     private fun lonOf(eastM: Double, homeLat: Double, homeLon: Double): Double =

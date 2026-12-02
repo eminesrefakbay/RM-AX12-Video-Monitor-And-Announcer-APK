@@ -29,6 +29,7 @@
 **1.17.6: Videoaufnahme und die Seite Karte + Video**
 
 * **Einrichtungsassistent.** Der erste Start öffnet statt Text acht kurze, überspringbare Seiten: Sprache, Bild (drehen und anpassen, während man es sieht), Funkverbindung, Fluggerät und Akku (die Zellenzahl lässt sich vom Akku ablesen), Arm-Schalter (umlegen, und die App findet Kanal und Schwellen) und Stimme. Erneut starten unter Einstellungen > Info.
+* **Kartenbereich vor dem Flug laden.** *Bereich laden...* auf der Kartenseite (und Einstellungen > Anzeige) nimmt einen getippten oder eingefügten Mittelpunkt (`36.8121, 34.6415`), einen Radius von 0,2 bis 10 km und die größte Detailstufe; vor dem Laden zeigt es Kachelzahl und ungefähre MB, lädt dann Kachel für Kachel vom weitesten Zoom an, mit Abbrechen. Höchstens 3000 Kacheln: die öffentlichen Kartenserver wünschen kein Massenladen.
 * **Karte + Video, eine dritte Seite.** Die MENÜ-Kachel *Karte + Video* zeigt eine Live-Karte und das Video zusammen: eines füllt den Bildschirm, das andere ist ein kleines Fenster; ein Tipp auf das kleine Fenster tauscht beide (die Wahl wird gemerkt). Auf dieser Seite liegen keine Karten, Sticks, Warnleiste oder Freigabe-Chip über dem Bild.
 * **Videoaufnahme (Test).** Einstellungen > Experte > Videoaufnahme: Aus, Bei scharf oder eine Aufnahmetaste auf dem Videobildschirm. Die Datei ist das saubere Kamerabild (MP4) und läuft im 3D-Replay in einem kleinen Fenster im Takt des Flugs.
 

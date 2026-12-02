@@ -1418,6 +1418,10 @@ class MainActivity : Activity() {
         override fun openAbout() = aboutPanel.show()
         override fun openGuide() = welcomeGuide.show()
         override fun openWizard() = setupWizard.show(false)
+        override fun openMapDownload() {
+            val page = mapPage
+            if (page == null) Toasts.make(this@MainActivity, tr("The map page is not available"), Toast.LENGTH_SHORT).show() else page.openDownload()
+        }
 
         override fun tileOn(tile: String): Boolean = Prefs.bool(this@MainActivity, tile + "On", tile != "chart")
         override fun setTileOn(tile: String, on: Boolean) {
