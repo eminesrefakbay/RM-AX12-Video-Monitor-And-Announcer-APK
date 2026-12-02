@@ -109,7 +109,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds	Die ersten Daten brauchen etwa 12 Sekunden
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.	Nach dem Öffnen der App erscheinen die Daten der Fernsteuerung (Knüppel, Verbindungsqualität, Telemetrie) nach etwa 12 Sekunden. Diese Wartezeit liegt im RadioMaster-SDK und ist kein Fehler. Ein Banner zählt die Sekunden. Das Video startet sofort.
 Where everything is	Wo was zu finden ist
-Tap MENU at the top right for nine tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	Tippe oben rechts auf MENÜ für neun Kacheln: Sprachregeln, Sprachausgabe, Akku, Fluggerät, Sonnenlicht, Dashboard, Flugprotokolle, Einstellungen und Beenden. Wähle zuerst Fluggerät und Akku, denn deren Grenzen steuern die Warnungen. Sonnenlicht: dunkle Schrift auf hellem Grund. Die Einstellungen enthalten Einblendungen, Layout, Prüfungen, Flugprotokolle, Sprachen und Updates.
+Tap MENU at the top right for ten tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	Tippe oben rechts auf MENÜ für zehn Kacheln: Sprachregeln, Sprachausgabe, Akku, Fluggerät, Sonnenlicht, Dashboard, Karte + Video, Flugprotokolle, Einstellungen und Beenden. Wähle zuerst Fluggerät und Akku, denn deren Grenzen steuern die Warnungen. Sonnenlicht: dunkle Schrift auf hellem Grund. Die Einstellungen enthalten Einblendungen, Layout, Prüfungen, Flugprotokolle, Sprachen und Updates.
 An aid, not a safety system	Eine Hilfe, kein Sicherheitssystem
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.	AX-HUD hilft dir zu sehen und zu hören, was dein Fluggerät gerade tut. Verlasse dich nicht allein darauf. Fliege immer nach den örtlichen Regeln.
 Packs	Akkus
@@ -1061,3 +1061,69 @@ The map page is not available	Die Kartenseite ist nicht verfügbar
 The map page stopped: {0}	Die Kartenseite wurde angehalten: {0}
 Recording turn	Aufnahme drehen
 Turns the recorded picture in steps of 90 degrees if a player shows it sideways. It is added to the Rotate video setting. A new recording shows the change.	Dreht das aufgenommene Bild in 90-Grad-Schritten, wenn ein Player es seitlich zeigt. Wird zur Einstellung Video drehen addiert. Eine neue Aufnahme zeigt die Änderung.
+Run the setup wizard...	Einrichtungsassistent starten...
+Set up AX-HUD	AX-HUD einrichten
+Check the picture	Bild prüfen
+Check the radio link	Funkverbindung prüfen
+Your aircraft and battery	Dein Fluggerät und dein Akku
+Find your arm switch	Arm-Schalter finden
+Announcements	Ansagen
+All set	Fertig
+This takes about two minutes. Every step can be skipped, and you can run it again from Settings, About.	Das dauert etwa zwei Minuten. Jeder Schritt lässt sich überspringen, und du kannst den Assistenten später unter Einstellungen, Info erneut starten.
+AX-HUD only reads from the radio. It never writes a setting to it.	AX-HUD liest nur von der Fernsteuerung. Es schreibt nie eine Einstellung hinein.
+AX-HUD is an aid, not a safety system. Always fly within your local rules.	AX-HUD ist eine Hilfe, kein Sicherheitssystem. Fliege immer nach den örtlichen Regeln.
+Choose the language of the screen and of the voice. They can be different.	Wähle die Sprache für Anzeige und Stimme. Sie können verschieden sein.
+Screen language: {0}	Anzeigesprache: {0}
+Voice language: {0}	Sprache der Stimme: {0}
+Test the voice	Stimme testen
+The picture is behind this card. Turn it until it is the right way up, and choose whether it fits the screen or fills it.	Das Bild liegt hinter dieser Karte. Drehe es, bis es richtig herum steht, und wähle, ob es auf den Bildschirm passt oder ihn füllt.
+Turn the picture: {0} degrees	Bild drehen: {0} Grad
+The picture fills the screen	Das Bild füllt den Bildschirm
+The picture fits the screen	Das Bild passt auf den Bildschirm
+No picture? Check the HDMI cable, that your goggles or video receiver are on, and that AX-HUD may use the camera (Android settings, Apps, AX-HUD, Permissions).	Kein Bild? Prüfe das HDMI-Kabel, ob Brille oder Videoempfänger eingeschaltet sind und ob AX-HUD die Kamera nutzen darf (Android-Einstellungen, Apps, AX-HUD, Berechtigungen).
+The first radio data comes about 12 seconds after the app opens. That wait is inside the RadioMaster SDK and is not an error.	Die ersten Funkdaten kommen etwa 12 Sekunden nach dem Start der App. Diese Wartezeit liegt im RadioMaster-SDK und ist kein Fehler.
+Power the aircraft with a battery to see the battery and GPS values. You can go on without them.	Versorge das Fluggerät mit einem Akku, um Akku- und GPS-Werte zu sehen. Du kannst auch ohne sie weitermachen.
+The name of the aircraft, and the battery you fly with. The battery sets the limits for the low and critical warnings.	Der Name des Fluggeräts und der Akku, mit dem du fliegst. Der Akku bestimmt die Grenzen für die Warnungen niedrig und kritisch.
+Name of the aircraft	Name des Fluggeräts
+Read it from the battery	Vom Akku ablesen
+Capacity in mAh (optional)	Kapazität in mAh (optional)
+Battery type: Li-ion	Akkutyp: Li-ion
+Battery type: LiPo	Akkutyp: LiPo
+{0} cells	{0} Zellen
+No battery is connected. Connect the flight battery and try again, or set the cells yourself.	Es ist kein Akku angeschlossen. Schließe den Flugakku an und versuche es erneut, oder stelle die Zellen selbst ein.
+That voltage does not fit a pack. Set the cells yourself.	Diese Spannung passt zu keinem Akku. Stelle die Zellen selbst ein.
+The battery shows {0} V: that is {1} cells. A pack that is not full may show a lower count than it has, so check it.	Der Akku zeigt {0} V: das sind {1} Zellen. Ein nicht voller Akku kann weniger Zellen anzeigen, als er hat, also prüfe es.
+Take the propellers off first. This only reads the radio: it does not arm the aircraft.	Nimm zuerst die Propeller ab. Das liest nur die Fernsteuerung: es schaltet das Fluggerät nicht scharf.
+Put the arm switch in the DISARMED position and touch the first button. Then put it in the ARMED position and touch the second.	Bringe den Arm-Schalter in die Stellung ENTSCHÄRFT und tippe die erste Taste. Bringe ihn dann in die Stellung SCHARF und tippe die zweite.
+1. The switch is DISARMED	1. Der Schalter ist ENTSCHÄRFT
+2. The switch is ARMED	2. Der Schalter ist SCHARF
+Start again	Neu beginnen
+Now: channel {0}, armed at {1} or more.	Jetzt: Kanal {0}, scharf ab {1}.
+Now: channel {0} ({1}), armed at {2} or more.	Jetzt: Kanal {0} ({1}), scharf ab {2}.
+Now put the switch in the DISARMED position and touch the first button.	Bringe den Schalter jetzt in die Stellung ENTSCHÄRFT und tippe die erste Taste.
+Now put the switch in the ARMED position and touch the second button.	Bringe den Schalter jetzt in die Stellung SCHARF und tippe die zweite Taste.
+Found it: channel {0} ({1}). Armed at {2} or more, disarmed below {3}. Saved.	Gefunden: Kanal {0} ({1}). Scharf ab {2}, entschärft unter {3}. Gespeichert.
+No switch moved. Make sure you flipped the arm switch between the two touches, and try again.	Kein Schalter hat sich bewegt. Stelle sicher, dass du den Arm-Schalter zwischen den beiden Tipps umgelegt hast, und versuche es erneut.
+Channel {0} is lower when armed. AX-HUD needs the armed position to be the higher value. Reverse the channel in the radio, or use the other end of the switch, and try again.	Kanal {0} ist im scharfen Zustand niedriger. AX-HUD braucht für scharf den höheren Wert. Kehre den Kanal in der Fernsteuerung um oder nutze das andere Ende des Schalters und versuche es erneut.
+No radio data yet. Wait about 12 seconds after the app opens and try again.	Noch keine Funkdaten. Warte etwa 12 Sekunden nach dem Start der App und versuche es erneut.
+AX-HUD speaks from rules: it says when you arm, when the battery is low, when the link is weak and which flight mode you are in.	AX-HUD spricht nach Regeln: es sagt, wenn du scharf schaltest, wenn der Akku leer wird, wenn die Verbindung schwach ist und in welchem Flugmodus du bist.
+Speech is on	Sprache ist an
+You can change every rule later, in the MENU under Sound rules.	Jede Regel kannst du später im MENÜ unter Soundregeln ändern.
+Your setup:	Deine Einrichtung:
+Aircraft: {0}	Fluggerät: {0}
+Battery: {0}	Akku: {0}
+Arm switch: channel {0}	Arm-Schalter: Kanal {0}
+Arm switch: channel {0} ({1})	Arm-Schalter: Kanal {0} ({1})
+Voice: {0}	Stimme: {0}
+Before your first flight, check the picture and the voice on the bench, read the pre-flight check on the screen, and fly only within your local rules and approvals.	Prüfe vor dem ersten Flug Bild und Stimme am Tisch, lies die Checkliste auf dem Bildschirm und fliege nur innerhalb deiner örtlichen Regeln und Genehmigungen.
+Also in the MENU: the Map + video page, and flight logs. Video recording is a test option under Settings, Expert.	Im MENÜ findest du außerdem die Seite Karte + Video und die Flugprotokolle. Die Videoaufnahme ist eine Testoption unter Einstellungen, Experte.
+Picture: coming in	Bild: kommt an
+Picture: none yet	Bild: noch keins
+Radio data: received	Funkdaten: empfangen
+Radio data: waiting	Funkdaten: warten
+Link quality: {0} %	Verbindungsqualität: {0} %
+Link quality: none yet	Verbindungsqualität: noch keine
+Battery: {0} V	Akku: {0} V
+Battery: none yet	Akku: noch keiner
+GPS: {0} satellites	GPS: {0} Satelliten
+GPS: none yet	GPS: noch keins

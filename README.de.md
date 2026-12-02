@@ -18,6 +18,7 @@
 * **Einblendungen:** Stick-Ansicht und Aux-Schalterbalken (Namen änderbar, umkehrbar), Flugstatistik (Höchstgeschwindigkeit, Maximalhöhe, Spitzenstrom), Radar und Checkliste vor dem Flug.
 * **Menü:** zehn Kacheln: Soundregeln, Sprache, Akku, Fluggerät und Sonnenlicht in der ersten Reihe; Dashboard/Video, Karte + Video, Flugprotokolle, Einstellungen und Beenden in der zweiten.
 * **Flug-Logs und Replay:** jeder Flug wird in eine CSV-Datei geschrieben (standardmäßig aus) und auf der Fernsteuerung wiedergegeben: Radar, Sticks, Kanalbalken, Diagramme und eine flüssige **3D-Ansicht** des Flugs (neu in 1.13).
+* **Einrichtungsassistent:** führt neue Nutzer durch Sprache, Bild, Funkverbindung, Fluggerät und Akku, Arm-Schalter (wird durch Umlegen gefunden) und Stimme; jeder Schritt ist überspringbar.
 * **Dritte Seite, Karte + Video:** Live-Karte (mit Spur, Fluggerät, Home und Entfernungsringen) und Video zusammen; eines groß, eines klein, ein Tipp tauscht sie. Das kleine Fenster lässt sich verschieben und in der Größe ändern. Die Karte läuft, sobald ein GPS-Fix da ist, auch vor dem Scharfschalten.
 * **Videoaufnahme (Testoption, standardmäßig aus):** bei scharf oder mit der Aufnahmetaste; die Aufnahme läuft im 3D-Replay in einem kleinen Fenster im Takt des Flugs. Die Kamera wird dabei nicht neu gestartet.
 * **Updates von GitHub:** Einstellungen > Updates. Zwei Kanäle: Nightly (jeder Push) und Stable (Releases). Details: [UPDATES.md](UPDATES.md).
@@ -27,6 +28,7 @@
 
 **1.17.6: Videoaufnahme und die Seite Karte + Video**
 
+* **Einrichtungsassistent.** Der erste Start öffnet statt Text acht kurze, überspringbare Seiten: Sprache, Bild (drehen und anpassen, während man es sieht), Funkverbindung, Fluggerät und Akku (die Zellenzahl lässt sich vom Akku ablesen), Arm-Schalter (umlegen, und die App findet Kanal und Schwellen) und Stimme. Erneut starten unter Einstellungen > Info.
 * **Karte + Video, eine dritte Seite.** Die MENÜ-Kachel *Karte + Video* zeigt eine Live-Karte und das Video zusammen: eines füllt den Bildschirm, das andere ist ein kleines Fenster; ein Tipp auf das kleine Fenster tauscht beide (die Wahl wird gemerkt). Auf dieser Seite liegen keine Karten, Sticks, Warnleiste oder Freigabe-Chip über dem Bild.
 * **Videoaufnahme (Test).** Einstellungen > Experte > Videoaufnahme: Aus, Bei scharf oder eine Aufnahmetaste auf dem Videobildschirm. Die Datei ist das saubere Kamerabild (MP4) und läuft im 3D-Replay in einem kleinen Fenster im Takt des Flugs.
 

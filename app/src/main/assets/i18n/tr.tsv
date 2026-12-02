@@ -109,7 +109,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds	İlk veri yaklaşık 12 saniye sürer
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.	Uygulamayı açtıktan yaklaşık 12 saniye sonra kumanda verileri (çubuklar, bağlantı kalitesi, telemetri) görünür. Bu bekleme RadioMaster SDK'sının içindedir ve bir hata değildir. Bir bant saniyeleri sayar. Video hemen başlar.
 Where everything is	Her şey nerede
-Tap MENU at the top right for nine tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	Sağ üstteki MENÜ'ye dokunun; dokuz kutucuk görürsünüz: Ses kuralları, Konuşma, Batarya, Hava aracı, Güneş, Pano, Uçuş kayıtları, Ayarlar ve Çıkış. Önce hava aracınızı ve batarya paketinizi seçin, çünkü uyarılar onların limitlerine göre çalışır. Güneş: doğrudan güneş için açık zeminde koyu yazı. Ayarlar'da katmanlar, yerleşim, kontroller, uçuş kayıtları, diller ve güncellemeler bulunur.
+Tap MENU at the top right for ten tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	Sağ üstteki MENÜ'ye dokunun; on kutucuk görürsünüz: Ses kuralları, Konuşma, Batarya, Hava aracı, Güneş, Pano, Harita + video, Uçuş kayıtları, Ayarlar ve Çıkış. Önce hava aracınızı ve batarya paketinizi seçin, çünkü uyarılar onların limitlerine göre çalışır. Güneş: doğrudan güneş için açık zeminde koyu yazı. Ayarlar'da katmanlar, yerleşim, kontroller, uçuş kayıtları, diller ve güncellemeler bulunur.
 An aid, not a safety system	Bir yardımcı araç, güvenlik sistemi değil
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.	AX-HUD, hava aracınızın ne yaptığını görmenize ve duymanıza yardımcı olur. Tek uyarı kaynağınız yapmayın. Her zaman yerel kurallara uygun uçun.
 Packs	Paketler
@@ -1061,3 +1061,69 @@ The map page is not available	Harita sayfası kullanılamıyor
 The map page stopped: {0}	Harita sayfası durdu: {0}
 Recording turn	Kayıt dönüşü
 Turns the recorded picture in steps of 90 degrees if a player shows it sideways. It is added to the Rotate video setting. A new recording shows the change.	Bir oynatıcı kaydı yan gösteriyorsa kayıtlı görüntüyü 90 derecelik adımlarla çevirir. Video döndürme ayarına eklenir. Yeni bir kayıt değişikliği gösterir.
+Run the setup wizard...	Kurulum sihirbazını çalıştır...
+Set up AX-HUD	AX-HUD kurulumu
+Check the picture	Görüntüyü kontrol edin
+Check the radio link	Telsiz bağlantısını kontrol edin
+Your aircraft and battery	Hava aracınız ve bataryanız
+Find your arm switch	Arm anahtarınızı bulun
+Announcements	Sesli uyarılar
+All set	Hazır
+This takes about two minutes. Every step can be skipped, and you can run it again from Settings, About.	Bu yaklaşık iki dakika sürer. Her adım atlanabilir ve Ayarlar, Hakkında bölümünden yeniden çalıştırabilirsiniz.
+AX-HUD only reads from the radio. It never writes a setting to it.	AX-HUD kumandadan yalnızca okur. Kumandaya hiçbir ayar yazmaz.
+AX-HUD is an aid, not a safety system. Always fly within your local rules.	AX-HUD bir yardımcıdır, güvenlik sistemi değildir. Her zaman yerel kurallara uygun uçun.
+Choose the language of the screen and of the voice. They can be different.	Ekranın ve sesin dilini seçin. İkisi farklı olabilir.
+Screen language: {0}	Ekran dili: {0}
+Voice language: {0}	Ses dili: {0}
+Test the voice	Sesi dene
+The picture is behind this card. Turn it until it is the right way up, and choose whether it fits the screen or fills it.	Görüntü bu kartın arkasında. Doğru yöne gelene kadar çevirin ve ekrana sığdırılsın mı, doldursun mu seçin.
+Turn the picture: {0} degrees	Görüntüyü çevir: {0} derece
+The picture fills the screen	Görüntü ekranı doldurur
+The picture fits the screen	Görüntü ekrana sığar
+No picture? Check the HDMI cable, that your goggles or video receiver are on, and that AX-HUD may use the camera (Android settings, Apps, AX-HUD, Permissions).	Görüntü yok mu? HDMI kablosunu, gözlüğünüzün veya video alıcınızın açık olduğunu ve AX-HUD'ın kamerayı kullanabildiğini kontrol edin (Android ayarları, Uygulamalar, AX-HUD, İzinler).
+The first radio data comes about 12 seconds after the app opens. That wait is inside the RadioMaster SDK and is not an error.	İlk telsiz verisi uygulama açıldıktan yaklaşık 12 saniye sonra gelir. Bu bekleme RadioMaster SDK'sının içindedir ve hata değildir.
+Power the aircraft with a battery to see the battery and GPS values. You can go on without them.	Batarya ve GPS değerlerini görmek için hava aracına batarya takın. Onlar olmadan da devam edebilirsiniz.
+The name of the aircraft, and the battery you fly with. The battery sets the limits for the low and critical warnings.	Hava aracının adı ve uçtuğunuz batarya. Batarya, düşük ve kritik uyarıların sınırlarını belirler.
+Name of the aircraft	Hava aracının adı
+Read it from the battery	Bataryadan oku
+Capacity in mAh (optional)	Kapasite, mAh (isteğe bağlı)
+Battery type: Li-ion	Batarya türü: Li-ion
+Battery type: LiPo	Batarya türü: LiPo
+{0} cells	{0} hücre
+No battery is connected. Connect the flight battery and try again, or set the cells yourself.	Batarya bağlı değil. Uçuş bataryasını takıp yeniden deneyin ya da hücre sayısını kendiniz ayarlayın.
+That voltage does not fit a pack. Set the cells yourself.	Bu gerilim bir pakete uymuyor. Hücre sayısını kendiniz ayarlayın.
+The battery shows {0} V: that is {1} cells. A pack that is not full may show a lower count than it has, so check it.	Batarya {0} V gösteriyor: bu {1} hücre eder. Dolu olmayan bir paket gerçek sayıdan düşük bir sayı gösterebilir, bu yüzden kontrol edin.
+Take the propellers off first. This only reads the radio: it does not arm the aircraft.	Önce pervaneleri çıkarın. Bu yalnızca kumandayı okur, hava aracını arm etmez.
+Put the arm switch in the DISARMED position and touch the first button. Then put it in the ARMED position and touch the second.	Arm anahtarını DISARM konumuna getirip ilk düğmeye dokunun. Sonra ARM konumuna getirip ikinci düğmeye dokunun.
+1. The switch is DISARMED	1. Anahtar DISARM konumunda
+2. The switch is ARMED	2. Anahtar ARM konumunda
+Start again	Yeniden başla
+Now: channel {0}, armed at {1} or more.	Şimdi: kanal {0}, {1} ve üstünde arm.
+Now: channel {0} ({1}), armed at {2} or more.	Şimdi: kanal {0} ({1}), {2} ve üstünde arm.
+Now put the switch in the DISARMED position and touch the first button.	Şimdi anahtarı DISARM konumuna getirip ilk düğmeye dokunun.
+Now put the switch in the ARMED position and touch the second button.	Şimdi anahtarı ARM konumuna getirip ikinci düğmeye dokunun.
+Found it: channel {0} ({1}). Armed at {2} or more, disarmed below {3}. Saved.	Bulundu: kanal {0} ({1}). {2} ve üstünde arm, {3} altında disarm. Kaydedildi.
+No switch moved. Make sure you flipped the arm switch between the two touches, and try again.	Hiçbir anahtar oynamadı. İki dokunuş arasında arm anahtarını çevirdiğinizden emin olun ve yeniden deneyin.
+Channel {0} is lower when armed. AX-HUD needs the armed position to be the higher value. Reverse the channel in the radio, or use the other end of the switch, and try again.	Kanal {0} arm iken daha düşük. AX-HUD, arm konumunun yüksek değer olmasını ister. Kanalı kumandada ters çevirin ya da anahtarın öbür ucunu kullanın ve yeniden deneyin.
+No radio data yet. Wait about 12 seconds after the app opens and try again.	Henüz telsiz verisi yok. Uygulama açıldıktan sonra yaklaşık 12 saniye bekleyin ve yeniden deneyin.
+AX-HUD speaks from rules: it says when you arm, when the battery is low, when the link is weak and which flight mode you are in.	AX-HUD kurallara göre konuşur: arm ettiğinizi, bataryanın azaldığını, bağlantının zayıfladığını ve hangi uçuş modunda olduğunuzu söyler.
+Speech is on	Konuşma açık
+You can change every rule later, in the MENU under Sound rules.	Her kuralı daha sonra MENÜ'deki Ses kuralları bölümünden değiştirebilirsiniz.
+Your setup:	Kurulumunuz:
+Aircraft: {0}	Hava aracı: {0}
+Battery: {0}	Batarya: {0}
+Arm switch: channel {0}	Arm anahtarı: kanal {0}
+Arm switch: channel {0} ({1})	Arm anahtarı: kanal {0} ({1})
+Voice: {0}	Ses: {0}
+Before your first flight, check the picture and the voice on the bench, read the pre-flight check on the screen, and fly only within your local rules and approvals.	İlk uçuştan önce görüntüyü ve sesi masada deneyin, ekrandaki uçuş öncesi kontrolü okuyun ve yalnızca yerel kurallarınız ve izinleriniz içinde uçun.
+Also in the MENU: the Map + video page, and flight logs. Video recording is a test option under Settings, Expert.	MENÜ'de ayrıca Harita + video sayfası ve uçuş kayıtları var. Video kaydı, Ayarlar, Uzman altında bir test seçeneğidir.
+Picture: coming in	Görüntü: geliyor
+Picture: none yet	Görüntü: henüz yok
+Radio data: received	Telsiz verisi: alındı
+Radio data: waiting	Telsiz verisi: bekleniyor
+Link quality: {0} %	Bağlantı kalitesi: {0} %
+Link quality: none yet	Bağlantı kalitesi: henüz yok
+Battery: {0} V	Batarya: {0} V
+Battery: none yet	Batarya: henüz yok
+GPS: {0} satellites	GPS: {0} uydu
+GPS: none yet	GPS: henüz yok

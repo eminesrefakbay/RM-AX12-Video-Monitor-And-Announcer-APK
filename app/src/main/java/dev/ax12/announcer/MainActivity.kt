@@ -74,7 +74,10 @@ class MainActivity : Activity() {
     private val splashHide = Runnable { splash?.dismiss() }
     /** The first time (and after a guide update), once the splash and the permission dialog are out of the way. */
     private val guideCheck = Runnable {
-        if (!isFinishing && FirstRun.shouldShow(Prefs.guideSeen(this)) && !anyOverlayOpen() && splash?.isShowing != true) welcomeGuide.show()
+        if (!isFinishing && !anyOverlayOpen() && splash?.isShowing != true) {
+            if (Prefs.bool(this, "wizardOn", false)) setupWizard.show(true)             // the wizard was open when the screen was built again (a language change)
+            else if (FirstRun.shouldShow(Prefs.guideSeen(this))) setupWizard.show(false)
+        }
     }
     private lateinit var warnPanel: RulesPanel
     private lateinit var checkPanel: RulesPanel
@@ -86,6 +89,7 @@ class MainActivity : Activity() {
     private lateinit var connectBanner: ConnectingBanner
     private lateinit var aboutPanel: AboutPanel
     private lateinit var welcomeGuide: WelcomeGuide
+    private lateinit var setupWizard: SetupWizard
 
     // ---- flight logs and replay
     private lateinit var dashboard: DashboardPage
@@ -305,6 +309,7 @@ class MainActivity : Activity() {
         settingsPanel = SettingsPanel(this, settingsHost)
         aboutPanel = AboutPanel(this) { aboutText() }
         welcomeGuide = WelcomeGuide(this) { }
+        setupWizard = SetupWizard(this, wizardHost) { }
         logDir = File(getExternalFilesDir(null) ?: filesDir, "flights")
         flightLogger = FlightLogger(logDir, FlightLogger.Wall { System.currentTimeMillis() }, FlightLogger.MetaSource { logMeta() })
         recorder = VideoRecorder(logDir)
@@ -377,6 +382,7 @@ class MainActivity : Activity() {
         frame.addView(settingsPanel.root, FrameLayout.LayoutParams(full))
         frame.addView(aboutPanel.root, FrameLayout.LayoutParams(full))
         frame.addView(welcomeGuide.root, FrameLayout.LayoutParams(full))
+        frame.addView(setupWizard.root, FrameLayout.LayoutParams(full))
         frame.addView(logViewer.root, FrameLayout.LayoutParams(full))
         frame.addView(extras.packPanel.root, FrameLayout.LayoutParams(full))
         frame.addView(extras.positionPanel.root, FrameLayout.LayoutParams(full))
@@ -427,6 +433,7 @@ class MainActivity : Activity() {
 
     override fun onBackPressed() {
         if (splash?.isShowing == true) splash?.dismiss()
+        else if (setupWizard.isShowing) setupWizard.back()
         else if (welcomeGuide.isShowing) welcomeGuide.back()
         else if (dashboard.isEditing) dashboard.endEdit()
         else if (replay != null) stopReplay()
@@ -707,7 +714,7 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun anyOverlayOpen(): Boolean = mainMenu.isShowing || rulesPanel.isShowing || warnPanel.isShowing || checkPanel.isShowing || settingsPanel.isShowing || aboutPanel.isShowing || welcomeGuide.isShowing || logViewer.isShowing || extras.packPanel.isShowing || extras.positionPanel.isShowing || diagPanel.isShowing || replay != null || dashboard.isEditing || editingLayout
+    private fun anyOverlayOpen(): Boolean = mainMenu.isShowing || rulesPanel.isShowing || warnPanel.isShowing || checkPanel.isShowing || settingsPanel.isShowing || aboutPanel.isShowing || welcomeGuide.isShowing || setupWizard.isShowing || logViewer.isShowing || extras.packPanel.isShowing || extras.positionPanel.isShowing || diagPanel.isShowing || replay != null || dashboard.isEditing || editingLayout
 
     private fun showMenuButton(forMs: Long) {
         menuButton.visibility = View.VISIBLE
@@ -1218,6 +1225,14 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ settings and rules files
 
+    /** What the setup wizard reads from the app and how it applies what it changed. */
+    private val wizardHost = object : WizardHost {
+        override fun numbers(): Map<String, Double> = latestNumbers
+        override fun videoFlowing(): Boolean = SystemClock.elapsedRealtime() - camera.lastFrameMs < 1000
+        override fun applySetup() = applyFlightConfig()
+        override fun settings(): SettingsHost = settingsHost
+    }
+
     private val settingsHost = object : SettingsHost {
         override fun cameraId(): String = camera.cameraId ?: tr("Auto")
         override fun chooseCamera() = this@MainActivity.chooseCamera()
@@ -1402,6 +1417,7 @@ class MainActivity : Activity() {
         override fun about(): String = this@MainActivity.aboutText()
         override fun openAbout() = aboutPanel.show()
         override fun openGuide() = welcomeGuide.show()
+        override fun openWizard() = setupWizard.show(false)
 
         override fun tileOn(tile: String): Boolean = Prefs.bool(this@MainActivity, tile + "On", tile != "chart")
         override fun setTileOn(tile: String, on: Boolean) {

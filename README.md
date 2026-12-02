@@ -14,6 +14,7 @@
 * announces **battery per cell, link quality, telemetry loss and the flight controller's flight mode**;
 * has a second page, the **dashboard**: cards only and no video, with an artificial horizon, a compass, value cards, radar, charts and sticks, for goggles or a second pair of eyes;
 * can **record every flight** to a CSV file (off by default) and **replay** it on the radio: radar, sticks, channel bars and charts, and a smooth **3D view** of the flight (new in 1.13);
+* starts a new user in a **setup wizard** (language, picture, radio link, aircraft and battery, arm switch found by flipping it, voice), skippable and runnable again from Settings;
 * has a third page, **Map + video**: a live map with your track and the video together, one large and one small, a tap swaps them;
 * can **record the video** (a test option, off by default) and play it in a small window of the 3D replay, in step with the flight;
 * only **reads** from the radio. It never writes a setting.
@@ -22,6 +23,7 @@
 
 **1.17.6: video recording and the Map + video page**
 
+* **Setup wizard.** The first start opens eight short, skippable pages instead of text: language, picture (turn and fit while you look), radio link, aircraft and battery (the cell count can be read from the battery), arm switch (flip it and the app finds the channel and thresholds), and the voice. Run it again from Settings > About. See [Setup wizard](#setup-wizard).
 * **Map + video, a third page.** The MENU tile *Map + video* opens a page with a live map and the video together: one fills the screen and the other is a small window, and a tap on the small window swaps them (the choice is remembered). No cards, sticks, warning bar or approval chip sit over the picture on this page. See [Map + video](#map--video-a-third-page).
 * **Video recording (test).** Settings > Expert > Video recording: Off, While armed, or a Record button on the video screen. The file is the clean camera picture (MP4) and plays in a small window in the 3D replay, in step with the flight. See [Video recording](#video-recording-test).
 
@@ -109,7 +111,7 @@ speech language, Settings says so.
 ## Quick navigation
 
 In a hurry? Start with [installation](#install-and-first-start), then see the [flight screen](#flight-overlays-statistics-radar-and-pre-flight-checklist),
-[menu and settings](#menu-and-settings), [dashboard](#dashboard-a-second-page-with-cards-only), [map + video](#map--video-a-third-page), or [video recording](#video-recording-test). For deeper details, jump to
+[menu and settings](#menu-and-settings), [dashboard](#dashboard-a-second-page-with-cards-only), [map + video](#map--video-a-third-page), [video recording](#video-recording-test), or the [setup wizard](#setup-wizard). For deeper details, jump to
 [flight logs and replay](#flight-logs-and-replay), [rules](#rules), [diagnostics](#diagnostics-and-bug-report),
 [serial lock troubleshooting](#serial-lock-workaround), [build instructions](#build), or [privacy](#privacy).
 
@@ -281,6 +283,21 @@ runs on it too.
   <img width="750" height="1000" alt="Example dashboard layout for fixed-wing flying" src="https://github.com/user-attachments/assets/b166e994-a24f-42f5-8d2a-b7b36cb59e1a" />
 
 *Example dashboard layout for a fixed-wing aircraft. It can also support instruction when a field monitor displays the HDMI video feed.*
+
+## Setup wizard
+
+A new user starts in a **setup wizard** instead of a wall of settings: one card in the middle of the screen, eight short pages, every page skippable. The video stays visible around the card. It opens on the first start and any time from **Settings > About > Run the setup wizard...**. If the screen is rebuilt in the middle (a language change does that), the wizard comes back on the same page.
+
+1. **Welcome.** What the app is, that it only reads from the radio, and that it is an aid and not a safety system.
+2. **Language.** The language of the screen and of the voice (they can differ), and a voice test.
+3. **Check the picture.** A live line says whether the picture is coming in. Turn it until it is the right way up and choose fit or fill, while looking at it. If there is no picture, the page lists what to check: the HDMI cable, the goggles or video receiver, the camera permission.
+4. **Check the radio link.** Shows when the radio data arrives (about 12 seconds after the app opens, which is the RadioMaster SDK and not an error), the link quality, the battery voltage and the GPS satellites.
+5. **Your aircraft and battery.** The name, Li-ion or LiPo, the number of cells and the capacity. **Read it from the battery** guesses the cell count from the voltage (for example 25.0 V is 6 cells); a pack that is not full may read low, so check it. The answers make the battery profile and the pack and make them the active ones; a profile or pack with the same name is updated, not added twice.
+6. **Find your arm switch.** Take the propellers off first. Put the switch in the DISARMED position and touch the first button, then in the ARMED position and touch the second. The channel that moved most (5 to 16) becomes the arm channel, with the thresholds at 75 % and 65 % of its travel (1750 and 1650 for a 1000 to 2000 switch). A switch that is lower when armed is reported with what to do (reverse the channel in the radio). The wizard only reads the radio: it does not arm anything.
+7. **Announcements.** Speech on or off, and a test.
+8. **All set.** A summary of the aircraft, the battery, the arm switch and the voice, and a short list for before the first flight.
+
+The thinking is in `WizardLogic.java` (the pages, the cell guess, the profile and pack, the arm learning) and is tested on a PC by `WizardTests`; `SetupWizard.kt` is the screen.
 
 ## Map + video: a third page
 
@@ -680,7 +697,7 @@ Settings > Diagnostics > Test channels shows 16 sliders (1000..2000 us). Move ch
 ```
 mkdir -p out
 javac -d out app/src/main/java/dev/ax12/announcer/*.java app/src/test/java/dev/ax12/announcer/*.java
-for t in RuleEngineTest ExtraTests RuleTextTests RulesFileTests TimingStatsTests OverlayTests AuxBarsTests FlightTests UpdateTests BatteryTests SettingsFileTests AircraftTests ChartTests LayoutTests AboutTests StartupTests SdkThreadTests AppVisibilityTests LookTests PolishTests LicenseTests FirstRunTests LanguageFitTests CheckCardTests LogFormatTests FlightLoggerTests LogStoreTests ReplayTests RecordingTests MapPageTests LogTextTests DashboardTests PositionTests WindowTests PackTests SunlightTests DiagTests FontTests ShapeTests SplashTests I18nTests; do
+for t in RuleEngineTest ExtraTests RuleTextTests RulesFileTests TimingStatsTests OverlayTests AuxBarsTests FlightTests UpdateTests BatteryTests SettingsFileTests AircraftTests ChartTests LayoutTests AboutTests StartupTests SdkThreadTests AppVisibilityTests LookTests PolishTests LicenseTests FirstRunTests LanguageFitTests CheckCardTests LogFormatTests FlightLoggerTests LogStoreTests ReplayTests RecordingTests MapPageTests WizardTests LogTextTests DashboardTests PositionTests WindowTests PackTests SunlightTests DiagTests FontTests ShapeTests SplashTests I18nTests; do
   java -cp out dev.ax12.announcer.$t
 done
 # native core (needs the SDK headers in sdk-src/include/rmAxSdk1):

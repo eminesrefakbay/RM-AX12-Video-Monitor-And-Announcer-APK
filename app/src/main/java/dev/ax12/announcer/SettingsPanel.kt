@@ -83,6 +83,7 @@ interface SettingsHost {
     fun about(): String
     fun openAbout()
     fun openGuide()
+    fun openWizard()
 
     // languages
     fun languageLabel(): String
@@ -928,6 +929,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
 
     private fun aboutContent() {
         note(host.about())
+        action(tr("Run the setup wizard...")) { host.openWizard() }
         action(tr("Show the welcome guide...")) { host.openGuide() }
         action(tr("About AX-HUD, licenses and thanks...")) { host.openAbout() }
     }

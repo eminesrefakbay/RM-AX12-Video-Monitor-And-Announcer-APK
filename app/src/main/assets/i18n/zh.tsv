@@ -109,7 +109,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds	首批数据约需 12 秒
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.	打开应用后, 遥控器数据(摇杆、链路质量、遥测)大约 12 秒后才会出现。这段等待发生在 RadioMaster SDK 内部, 不是错误。横幅会显示已等待的秒数。视频会立即开始。
 Where everything is	各项功能在哪里
-Tap MENU at the top right for nine tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	点按右上角的“菜单”会看到九个图块: 语音规则、语音、电池、飞行器、阳光、仪表盘、飞行日志、设置和退出。请先选择你的飞行器和电池组, 因为警告取决于它们的限值。“阳光”: 浅色背景深色文字。“设置”中包含叠加显示、布局、检查、飞行日志、语言和更新。
+Tap MENU at the top right for ten tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.	点按右上角的“菜单”会看到10 个图块: 语音规则、语音、电池、飞行器、阳光、仪表盘、地图 + 视频、飞行日志、设置和退出。请先选择你的飞行器和电池组, 因为警告取决于它们的限值。“阳光”: 浅色背景深色文字。“设置”中包含叠加显示、布局、检查、飞行日志、语言和更新。
 An aid, not a safety system	辅助工具, 而非安全系统
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.	AX-HUD 帮助你看到并听到飞行器的状态。请不要把它当作唯一的警告来源。始终遵守当地规定飞行。
 Packs	电池包
@@ -1061,3 +1061,69 @@ The map page is not available	地图页面不可用
 The map page stopped: {0}	地图页面已停止：{0}
 Recording turn	录像旋转
 Turns the recorded picture in steps of 90 degrees if a player shows it sideways. It is added to the Rotate video setting. A new recording shows the change.	如果播放器把录像显示成侧向，以90度为单位旋转录像画面。叠加在旋转视频设置上。新的录像会显示变化。
+Run the setup wizard...	运行设置向导...
+Set up AX-HUD	设置 AX-HUD
+Check the picture	检查画面
+Check the radio link	检查遥控器连接
+Your aircraft and battery	你的飞行器和电池
+Find your arm switch	找到解锁开关
+Announcements	语音播报
+All set	设置完成
+This takes about two minutes. Every step can be skipped, and you can run it again from Settings, About.	大约需要两分钟。每一步都可以跳过, 也可以稍后在设置的关于中重新运行。
+AX-HUD only reads from the radio. It never writes a setting to it.	AX-HUD 只从遥控器读取数据, 绝不向遥控器写入任何设置。
+AX-HUD is an aid, not a safety system. Always fly within your local rules.	AX-HUD 只是辅助工具, 不是安全系统。请始终遵守当地规定飞行。
+Choose the language of the screen and of the voice. They can be different.	选择屏幕和语音的语言。两者可以不同。
+Screen language: {0}	屏幕语言: {0}
+Voice language: {0}	语音语言: {0}
+Test the voice	测试语音
+The picture is behind this card. Turn it until it is the right way up, and choose whether it fits the screen or fills it.	画面在这张卡片后面。请旋转到方向正确, 并选择适应屏幕还是填满屏幕。
+Turn the picture: {0} degrees	旋转画面: {0} 度
+The picture fills the screen	画面填满屏幕
+The picture fits the screen	画面适应屏幕
+No picture? Check the HDMI cable, that your goggles or video receiver are on, and that AX-HUD may use the camera (Android settings, Apps, AX-HUD, Permissions).	没有画面? 请检查 HDMI 线, 眼镜或视频接收机是否已开机, 以及 AX-HUD 是否有权使用摄像头 (Android 设置、应用、AX-HUD、权限)。
+The first radio data comes about 12 seconds after the app opens. That wait is inside the RadioMaster SDK and is not an error.	应用打开后约 12 秒才会收到第一批遥控器数据。这段等待来自 RadioMaster SDK, 不是错误。
+Power the aircraft with a battery to see the battery and GPS values. You can go on without them.	给飞行器接上电池, 才能看到电池和 GPS 数值。没有电池也可以点下一步。
+The name of the aircraft, and the battery you fly with. The battery sets the limits for the low and critical warnings.	飞行器的名称和你使用的电池。电池决定低电量和严重警告的限值。
+Name of the aircraft	飞行器名称
+Read it from the battery	从电池读取
+Capacity in mAh (optional)	容量, mAh (可选)
+Battery type: Li-ion	电池: Li-ion
+Battery type: LiPo	电池: LiPo
+{0} cells	{0} 节
+No battery is connected. Connect the flight battery and try again, or set the cells yourself.	没有连接电池。请接上飞行电池后重试, 或自己设置节数。
+That voltage does not fit a pack. Set the cells yourself.	这个电压不符合任何电池组。请自己设置节数。
+The battery shows {0} V: that is {1} cells. A pack that is not full may show a lower count than it has, so check it.	电池电压 {0} V: 这是 {1} 节。没充满的电池可能显示出比真实更少的节数, 请确认。
+Take the propellers off first. This only reads the radio: it does not arm the aircraft.	请先取下飞行器上会转动的部件。这一步只读取遥控器, 不会解锁飞行器。
+Put the arm switch in the DISARMED position and touch the first button. Then put it in the ARMED position and touch the second.	把解锁开关拨到未解锁位置, 点第一个按钮。再拨到已解锁位置, 点第二个按钮。
+1. The switch is DISARMED	1. 开关在未解锁位置
+2. The switch is ARMED	2. 开关在已解锁位置
+Start again	重新开始
+Now: channel {0}, armed at {1} or more.	当前: 通道 {0}, 达到 {1} 以上为已解锁。
+Now: channel {0} ({1}), armed at {2} or more.	当前: 通道 {0} ({1}), 达到 {2} 以上为已解锁。
+Now put the switch in the DISARMED position and touch the first button.	现在把开关拨到未解锁位置, 点第一个按钮。
+Now put the switch in the ARMED position and touch the second button.	现在把开关拨到已解锁位置, 点第二个按钮。
+Found it: channel {0} ({1}). Armed at {2} or more, disarmed below {3}. Saved.	已找到: 通道 {0} ({1})。达到 {2} 以上为已解锁, 低于 {3} 为未解锁。已保存。
+No switch moved. Make sure you flipped the arm switch between the two touches, and try again.	没有开关动过。请确认两次点按之间你拨动了解锁开关, 然后重试。
+Channel {0} is lower when armed. AX-HUD needs the armed position to be the higher value. Reverse the channel in the radio, or use the other end of the switch, and try again.	通道 {0} 在已解锁时数值更低。AX-HUD 要求已解锁位置是较高的数值。请在遥控器里反转该通道, 或改用开关的另一个位置, 然后重试。
+No radio data yet. Wait about 12 seconds after the app opens and try again.	还没有遥控器数据。请在应用打开后等待约 12 秒再试。
+AX-HUD speaks from rules: it says when you arm, when the battery is low, when the link is weak and which flight mode you are in.	AX-HUD 按规则语音播报: 解锁时、电池电量低时、信号变差时, 以及当前的飞行模式。
+Speech is on	语音已开启
+You can change every rule later, in the MENU under Sound rules.	以后可以在菜单的语音规则中修改每条规则。
+Your setup:	你的设置:
+Aircraft: {0}	飞行器: {0}
+Battery: {0}	电池: {0}
+Arm switch: channel {0}	解锁开关: 通道 {0}
+Arm switch: channel {0} ({1})	解锁开关: 通道 {0} ({1})
+Voice: {0}	语音: {0}
+Before your first flight, check the picture and the voice on the bench, read the pre-flight check on the screen, and fly only within your local rules and approvals.	首飞前, 请先检查画面和语音, 阅读屏幕上的飞行前检查, 并按当地规定和批准飞行。
+Also in the MENU: the Map + video page, and flight logs. Video recording is a test option under Settings, Expert.	菜单里还有地图 + 视频页面和飞行日志。视频录制是设置、高级下的测试选项。
+Picture: coming in	画面: 正常
+Picture: none yet	画面: 暂无
+Radio data: received	遥控器数据: 已收到
+Radio data: waiting	遥控器数据: 等待中
+Link quality: {0} %	链路质量: {0} %
+Link quality: none yet	链路质量: 暂无
+Battery: {0} V	电池: {0} V
+Battery: none yet	电池: 暂无
+GPS: {0} satellites	GPS: {0} 颗卫星
+GPS: none yet	GPS: 暂无

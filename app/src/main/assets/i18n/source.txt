@@ -134,7 +134,7 @@ The HDMI input reaches Android as a camera, so AX-HUD needs the camera permissio
 The first data takes about 12 seconds
 After you open the app, the radio data (sticks, link quality, telemetry) appears after about 12 seconds. That wait is inside the RadioMaster SDK and is not an error. A banner counts the seconds. The video starts at once.
 Where everything is
-Tap MENU at the top right for nine tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.
+Tap MENU at the top right for ten tiles: Sound rules, Speech, Battery, Aircraft, Sunlight, Dashboard, Map + video, Flight logs, Settings and Exit. Choose your aircraft and battery pack first, because their limits drive the warnings. Sunlight: dark text on light, for direct sun. Settings holds the overlays, the layout, the checks, the flight logs, the languages and the updates.
 An aid, not a safety system
 AX-HUD helps you see and hear what your aircraft is doing. Do not rely on it as your only warning. Always fly within your local rules.
 No position in this log, so there is no 3D view.
@@ -871,6 +871,7 @@ Check for updates now
 Update channel
 Check at start-up (needs internet)
 Android asks you to confirm every update. The first time it also asks you to allow installs from AX-HUD. Never update during a flight.
+Run the setup wizard...
 Show the welcome guide...
 About AX-HUD, licenses and thanks...
 These switches are for testing and for finding faults. They can change how the video, the radio link and the app behave, and some were made for one test only. Change one at a time, remember what it was, and never change them during a flight. If something stops working, switch it back, or use the button at the bottom.
@@ -899,6 +900,74 @@ Switch every expert setting back to its normal value? The video restarts; the se
 Switch back
 While armed
 Record button
+Step {0} of {1}
+Skip
+Next
+Set up AX-HUD
+Check the picture
+Check the radio link
+Your aircraft and battery
+Find your arm switch
+Announcements
+All set
+This takes about two minutes. Every step can be skipped, and you can run it again from Settings, About.
+AX-HUD only reads from the radio. It never writes a setting to it.
+AX-HUD is an aid, not a safety system. Always fly within your local rules.
+Choose the language of the screen and of the voice. They can be different.
+Screen language: {0}
+Voice language: {0}
+Test the voice
+The picture is behind this card. Turn it until it is the right way up, and choose whether it fits the screen or fills it.
+Turn the picture: {0} degrees
+The picture fills the screen
+The picture fits the screen
+No picture? Check the HDMI cable, that your goggles or video receiver are on, and that AX-HUD may use the camera (Android settings, Apps, AX-HUD, Permissions).
+The first radio data comes about 12 seconds after the app opens. That wait is inside the RadioMaster SDK and is not an error.
+Power the aircraft with a battery to see the battery and GPS values. You can go on without them.
+The name of the aircraft, and the battery you fly with. The battery sets the limits for the low and critical warnings.
+Name of the aircraft
+Read it from the battery
+Capacity in mAh (optional)
+Battery type: Li-ion
+Battery type: LiPo
+{0} cells
+No battery is connected. Connect the flight battery and try again, or set the cells yourself.
+That voltage does not fit a pack. Set the cells yourself.
+The battery shows {0} V: that is {1} cells. A pack that is not full may show a lower count than it has, so check it.
+Take the propellers off first. This only reads the radio: it does not arm the aircraft.
+Put the arm switch in the DISARMED position and touch the first button. Then put it in the ARMED position and touch the second.
+1. The switch is DISARMED
+2. The switch is ARMED
+Start again
+Now: channel {0}, armed at {1} or more.
+Now: channel {0} ({1}), armed at {2} or more.
+Now put the switch in the DISARMED position and touch the first button.
+Now put the switch in the ARMED position and touch the second button.
+Found it: channel {0} ({1}). Armed at {2} or more, disarmed below {3}. Saved.
+No switch moved. Make sure you flipped the arm switch between the two touches, and try again.
+Channel {0} is lower when armed. AX-HUD needs the armed position to be the higher value. Reverse the channel in the radio, or use the other end of the switch, and try again.
+No radio data yet. Wait about 12 seconds after the app opens and try again.
+AX-HUD speaks from rules: it says when you arm, when the battery is low, when the link is weak and which flight mode you are in.
+Speech is on
+You can change every rule later, in the MENU under Sound rules.
+Your setup:
+Aircraft: {0}
+Battery: {0}
+Arm switch: channel {0}
+Arm switch: channel {0} ({1})
+Voice: {0}
+Before your first flight, check the picture and the voice on the bench, read the pre-flight check on the screen, and fly only within your local rules and approvals.
+Also in the MENU: the Map + video page, and flight logs. Video recording is a test option under Settings, Expert.
+Picture: coming in
+Picture: none yet
+Radio data: received
+Radio data: waiting
+Link quality: {0} %
+Link quality: none yet
+Battery: {0} V
+Battery: none yet
+GPS: {0} satellites
+GPS: none yet
 Chamfer, two corners
 Chamfer, four corners
 Corner brackets
@@ -1058,6 +1127,3 @@ No value now
 Pick a channel or value
 Recording is not possible: {0}
 Recording stopped: storage almost full
-Step {0} of {1}
-Skip
-Next

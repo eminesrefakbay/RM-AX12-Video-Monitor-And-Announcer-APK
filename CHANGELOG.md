@@ -18,6 +18,7 @@ that follows the aircraft. The camera is not restarted by a swap. Without a netw
 Map + video page: no cards, sticks, warning bar or approval chip over the picture; the small window can be dragged, resized by its corner or with two fingers (place and size are remembered); the buttons are smaller and fade away after five seconds, a touch of the map brings them back.
 Map + video page: the map starts as soon as the telemetry has a GPS fix (5 or more satellites), before arming, with the aircraft on it; the home point, range rings and track begin when the flight starts.
 Video recording: the file's orientation tag was a quarter turn off for the AX12 camera (portrait, turned 90 degrees clockwise). New Expert setting Recording turn (0, 90, 180, 270 degrees, default 270) is added to Rotate video; if a player still shows the file sideways, change it and record again.
+Setup wizard: the first start (and Settings, About, Run the setup wizard) opens eight short, skippable pages: welcome, language, picture (turn and fit while you look), radio link (live link quality, battery and GPS), aircraft and battery (name, Li-ion or LiPo, cells read from the battery voltage, capacity; makes the profile and pack), arm switch (flip it in both positions; the app finds the channel 5 to 16 that moved and sets the thresholds at 75 and 65 percent of its travel), and the voice. The page is remembered across the restart a language change makes. The welcome guide text now counts ten MENU tiles. Logic in WizardLogic.java with WizardTests.
 
 ## 1.17.5
 

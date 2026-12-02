@@ -18,6 +18,7 @@
 * **Ekran katmanları:** stick görünümü ve aux anahtar çubukları (adları değiştirilebilir, ters çevrilebilir), uçuş istatistikleri (en yüksek hız, en yüksek irtifa, tepe akım), radar ve uçuş öncesi kontrol listesi.
 * **Menü:** Ses kuralları, Konuşma, Pil, Hava aracı ve Güneş ışığı ilk sırada; Pano/Video, Uçuş kayıtları, Ayarlar ve Çıkış ikinci sırada olmak üzere on kutucuk (Pano/Video'dan sonra Harita + video).
 * **Uçuş kayıtları ve tekrar:** her uçuş CSV dosyasına kaydedilir (varsayılan kapalı) ve kumandada tekrar izlenir: radar, stickler, kanal çubukları, grafikler ve uçuşun akıcı bir **3D görünümü** (1.13 ile yeni).
+* **Kurulum sihirbazı:** yeni kullanıcıyı dil, görüntü, telsiz bağlantısı, hava aracı ve batarya, arm anahtarı (anahtarı çevirince bulunur) ve ses adımlarıyla karşılar; her adım atlanabilir.
 * **Üçüncü sayfa, Harita + video:** canlı harita (izin, uçağın, evin ve menzil halkalarıyla) ve video birlikte; biri büyük, biri küçük, dokununca yer değiştirirler. Küçük pencere sürüklenir ve yeniden boyutlandırılır. GPS sinyali gelir gelmez, arm etmeden önce de çalışır.
 * **Video kaydı (test seçeneği, varsayılan kapalı):** arm iken ya da Kayıt düğmesiyle; kayıt 3D tekrarda küçük bir pencerede uçuşla eş zamanlı oynar. Kamera yeniden başlatılmaz.
 * **GitHub'dan güncelleme:** Ayarlar > Güncellemeler. İki kanal: Nightly (her push) ve Stable (sürümler). Ayrıntılar: [UPDATES.md](UPDATES.md).
@@ -27,6 +28,7 @@
 
 **1.17.6: video kaydı ve Harita + video sayfası**
 
+* **Kurulum sihirbazı.** İlk açılışta metin yerine sekiz kısa, atlanabilir sayfa açılır: dil, görüntü (bakarak çevirin ve sığdırın), telsiz bağlantısı, hava aracı ve batarya (hücre sayısı bataryadan okunabilir), arm anahtarı (çevirin, uygulama kanalı ve eşikleri bulur) ve ses. Ayarlar > Hakkında bölümünden yeniden çalıştırılır.
 * **Harita + video, üçüncü sayfa.** MENÜ'deki *Harita + video* kutucuğu canlı haritayı ve videoyu birlikte gösterir: biri ekranı kaplar, diğeri küçük penceredir; küçük pencereye dokunmak ikisini değiştirir (seçim hatırlanır). Bu sayfada görüntünün üstünde kart, stick, uyarı çubuğu ya da onay penceresi çipi yoktur.
 * **Video kaydı (test).** Ayarlar > Uzman > Video kaydı: Kapalı, Arm iken ya da video ekranında bir Kayıt düğmesi. Dosya temiz kamera görüntüsüdür (MP4) ve 3D tekrarda küçük bir pencerede uçuşla eş zamanlı oynar.
 
