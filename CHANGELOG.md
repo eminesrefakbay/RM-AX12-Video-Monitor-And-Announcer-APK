@@ -7,6 +7,14 @@ The SDK now comes with a licence file (RadioMaster: use, copy, distribute and re
 and the About page shows its text. The build takes the SDK from `flyshark2024/rmAxSdk` and uses its dated library `librmAxSdk1.20261127.so` under the name `librmAxSdk1.so`; the build fails if
 that library lacks the new `initialize()`.
 New last tab in Settings, Expert settings, with a warning: the radio serial link (port), the video latency lab (recording preset, picture processing off, a 1280x720 stream, a SurfaceView), the variables panel and the test channels, plus one button that switches them all back to normal. The variables panel and the test channels moved there from System > Diagnostics. All lab switches are off by default. With the SurfaceView on, screenshots now include the video.
+Video recording, a test option in Expert settings (off by default): Recording is Off, While armed (a file from arming to disarming) or Record button (a round button on the video screen, with or without arming).
+The recorder is a second stream of the camera, so measure the video delay with it on and off before relying on it in flight. The video is the clean camera picture (H.264, MP4) saved next to the flight logs,
+the eight newest are kept, and it stops before the storage is full. A log now also stores its wall-clock start (started_ms); in the replay of a flight that has a recording made at the same time, a small
+window plays the footage in step with the 3D view (play, pause, seek and speed), can be dragged, resized and nudged 0.1 s earlier or later.
+New third page, Map + video (menu tile Map + video): a live north-up map with the home point, the track flown, the aircraft and range rings, together with the video. One fills the screen and the other
+is a small window; a tap on the small window swaps them, and the choice is remembered. With the map large there are buttons for the kind of map (street, satellite, terrain), Save this area for offline
+(fetches the tiles around the view into the cache the replay map also uses), Follow aircraft, Show home, Range rings and zoom; the map can be dragged and pinched. With the video large the map is a small window
+that follows the aircraft. The camera is not restarted by a swap. Without a network only tiles already in the cache are shown, so save the area at home or at the field first.
 
 ## 1.17.5
 

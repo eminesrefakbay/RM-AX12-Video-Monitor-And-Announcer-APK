@@ -54,6 +54,7 @@ Cannot open camera: {0}
 No surface yet
 Waiting for video...
 Preview failed: {0}
+The camera cannot record while it shows the picture
 Camera session failed
 Session error: {0}
 Last {0} s
@@ -197,6 +198,15 @@ Reset the layout
 Hide the buttons
 Show the buttons
 Saved on this radio: Settings > Flight logs > Last known position.
+Satellite
+Terrain
+Custom map
+Street
+No GPS position yet
+No network
+Map area saved: {0} tiles
+Map area partly saved: {0} tiles, some could not be fetched
+Waiting for the GPS position
 Tick the values to write into each flight log.
 A replay needs these values and cannot show everything without them: {0}
 Replay set
@@ -255,6 +265,9 @@ Sent to the tracker.
 Enter a number between {0} and {1}.
 Screenshot saved to Pictures/AX-HUD.
 Couldn't save the screenshot. Check storage permission and available space.
+Stop recording
+Start recording
+Your footage of this flight plays in a small window. Drag it to move it; the buttons under it change its size and its timing.
 Location permission was denied, so the search cannot start.
 Storage permission was denied; the screenshot was not saved.
 SDK start failed ({0})
@@ -286,8 +299,6 @@ Stable
 Nightly
 Stable (tested releases only)
 Nightly (newest build of every push)
-Satellite
-Terrain
 Custom address
 Street map
 {0} degrees
@@ -508,12 +519,20 @@ Sound rules
 Speech
 Battery
 Dashboard
+Map + video
 Sunlight
 On
 Video
 The server answered {0}
 The server sent no picture
-No network
+Save this area for offline
+Saving the map of this area for use without a network...
+Follow aircraft
+Show home
+Range rings
+Zoom in
+Zoom out
+Home {0} m
 No video
 At most {0} packs.
 Pack {0}: the name cannot be empty.
@@ -560,6 +579,8 @@ Speed
 Height
 Pause
 Play
+No footage at this moment
+Footage
 RETURN RESERVE
 Home {0}  ·  {1} s  ·  needs {2} % + {3} % to land
 Speed on the way home: 10 to 300 km/h.
@@ -844,6 +865,12 @@ If something goes wrong, this page collects what a bug report needs: versions, t
 Diagnostics and bug report...
 Show the start-up timings of the last launches...
 The radio link starts on a background thread and keeps running while the app's own screens, file pickers and rebuilds come and go; it stops when you leave the app. The SDK itself needs about 12 seconds to open the radio's serial port; the timings show where the time goes.
+Check for updates now
+Update channel
+Check at start-up (needs internet)
+Android asks you to confirm every update. The first time it also asks you to allow installs from AX-HUD. Never update during a flight.
+Show the welcome guide...
+About AX-HUD, licenses and thanks...
 These switches are for testing and for finding faults. They can change how the video, the radio link and the app behave, and some were made for one test only. Change one at a time, remember what it was, and never change them during a flight. If something stops working, switch it back, or use the button at the bottom.
 Radio link
 Radio serial link (port)
@@ -854,6 +881,10 @@ Recording preset (like the stock app)
 Picture processing off (noise reduction, sharpening, 3D noise reduction)
 Smaller video stream (1280x720 instead of 1920x1080)
 Show the video on a SurfaceView (like the stock app)
+Video recording (test)
+Records the camera's picture to a file in the flight log folder. The recorder is a second stream of the camera, so measure the video delay with it on and off before you trust it in flight. Off is the normal behavior. The video is the clean camera picture; the instruments are drawn again from the log when you replay the flight.
+Recording
+While armed: a recording starts when the aircraft arms and ends when it disarms. Record button: a round button appears on the video screen; tap it to start and again to stop, with or without arming. In the replay of a logged flight, a recording made at the same time plays in a small window, in step with the 3D view.
 Test tools
 Show the variables panel (every value the radio sends)
 Test channels: sliders instead of the radio
@@ -862,12 +893,8 @@ Back to normal
 Switch all expert settings back to normal
 Switch every expert setting back to its normal value? The video restarts; the serial link choice applies the next time the app starts.
 Switch back
-Check for updates now
-Update channel
-Check at start-up (needs internet)
-Android asks you to confirm every update. The first time it also asks you to allow installs from AX-HUD. Never update during a flight.
-Show the welcome guide...
-About AX-HUD, licenses and thanks...
+While armed
+Record button
 Chamfer, two corners
 Chamfer, four corners
 Corner brackets
@@ -1025,6 +1052,8 @@ Channel {0}
 Now: {0}
 No value now
 Pick a channel or value
+Recording is not possible: {0}
+Recording stopped: storage almost full
 Step {0} of {1}
 Skip
 Next

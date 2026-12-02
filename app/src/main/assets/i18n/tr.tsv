@@ -1028,3 +1028,32 @@ Back to normal	Normale dön
 Switch all expert settings back to normal	Tüm uzman ayarlarını normale döndür
 Switch every expert setting back to its normal value? The video restarts; the serial link choice applies the next time the app starts.	Her uzman ayarı normal değerine döndürülsün mü? Video yeniden başlar; seri bağlantı seçimi uygulama bir sonraki başladığında geçerli olur.
 Switch back	Geri al
+The camera cannot record while it shows the picture	Kamera görüntüyü gösterirken kayıt yapamıyor
+Stop recording	Kaydı durdur
+Start recording	Kaydı başlat
+Your footage of this flight plays in a small window. Drag it to move it; the buttons under it change its size and its timing.	Bu uçuşun görüntüsü küçük bir pencerede oynatılır. Taşımak için sürükleyin; altındaki düğmeler boyutunu ve zamanlamasını değiştirir.
+No footage at this moment	Şu anda görüntü yok
+Footage	Görüntü
+Video recording (test)	Video kaydı (test)
+Records the camera's picture to a file in the flight log folder. The recorder is a second stream of the camera, so measure the video delay with it on and off before you trust it in flight. Off is the normal behavior. The video is the clean camera picture; the instruments are drawn again from the log when you replay the flight.	Kameranın görüntüsünü uçuş kaydı klasöründeki bir dosyaya kaydeder. Kaydedici kameranın ikinci bir akışıdır; uçuşta güvenmeden önce video gecikmesini açık ve kapalıyken ölçün. Kapalı, normal davranıştır. Video temiz kamera görüntüsüdür; göstergeler uçuşu tekrar izlerken kayıttan yeniden çizilir.
+Recording	Kayıt
+While armed: a recording starts when the aircraft arms and ends when it disarms. Record button: a round button appears on the video screen; tap it to start and again to stop, with or without arming. In the replay of a logged flight, a recording made at the same time plays in a small window, in step with the 3D view.	Arm olunca: uçak arm olunca kayıt başlar, disarm olunca biter. Kayıt düğmesi: video ekranında yuvarlak bir düğme görünür; başlatmak için dokunun, durdurmak için tekrar dokunun, arm olsa da olmasa da. Kayıtlı bir uçuşun tekrarında, aynı anda alınmış bir video 3D görünümle eş zamanlı küçük bir pencerede oynar.
+While armed	Arm olunca
+Record button	Kayıt düğmesi
+Recording is not possible: {0}	Kayıt yapılamıyor: {0}
+Recording stopped: storage almost full	Kayıt durdu: depolama neredeyse dolu
+Custom map	Özel harita
+Street	Sokak
+No GPS position yet	Henüz GPS konumu yok
+Map area saved: {0} tiles	Harita alanı kaydedildi: {0} parça
+Waiting for the GPS position	GPS konumu bekleniyor
+Map + video	Harita + video
+Save this area for offline	Bu alanı çevrimdışı için kaydet
+Saving the map of this area for use without a network...	Bu alanın haritası ağsız kullanım için kaydediliyor...
+Follow aircraft	Uçağı takip et
+Show home	Ev noktasını göster
+Range rings	Mesafe halkaları
+Zoom in	Yakınlaştır
+Zoom out	Uzaklaştır
+Home {0} m	Ev {0} m
+Map area partly saved: {0} tiles, some could not be fetched	Harita alanı kısmen kaydedildi: {0} parça, bazıları alınamadı

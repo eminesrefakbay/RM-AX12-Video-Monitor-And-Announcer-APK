@@ -170,6 +170,7 @@ public final class FlightLogger {
         sink.offer("# AX-HUD flight log");
         sink.offer(LogFormat.metaLine("format", Integer.toString(LogFormat.VERSION)));
         sink.offer(LogFormat.metaLine("started", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date(wallMs))));
+        sink.offer(LogFormat.metaLine("started_ms", Long.toString(wallMs)));      // where a recorded video of the flight is lined up
         for (Map.Entry<String, String> e : meta.entrySet()) sink.offer(LogFormat.metaLine(e.getKey(), e.getValue()));
         sink.offer(LogFormat.metaLine("rate_hz", Integer.toString(rateHz)));
         sink.offer(LogFormat.metaLine("text", text.toString()));

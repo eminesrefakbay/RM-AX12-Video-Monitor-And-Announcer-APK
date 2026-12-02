@@ -1028,3 +1028,32 @@ Back to normal	Zurück zum Normalzustand
 Switch all expert settings back to normal	Alle Experteneinstellungen auf normal zurückstellen
 Switch every expert setting back to its normal value? The video restarts; the serial link choice applies the next time the app starts.	Jede Experteneinstellung auf den normalen Wert zurückstellen? Das Video startet neu; die Wahl der seriellen Verbindung gilt beim nächsten Start der App.
 Switch back	Zurückstellen
+The camera cannot record while it shows the picture	Die Kamera kann nicht aufnehmen, während sie das Bild zeigt
+Stop recording	Aufnahme beenden
+Start recording	Aufnahme starten
+Your footage of this flight plays in a small window. Drag it to move it; the buttons under it change its size and its timing.	Ihr Videomaterial dieses Flugs läuft in einem kleinen Fenster. Zum Verschieben ziehen; die Tasten darunter ändern Größe und Zeitabgleich.
+No footage at this moment	Zu diesem Zeitpunkt gibt es kein Videomaterial
+Footage	Video
+Video recording (test)	Videoaufnahme (Test)
+Records the camera's picture to a file in the flight log folder. The recorder is a second stream of the camera, so measure the video delay with it on and off before you trust it in flight. Off is the normal behavior. The video is the clean camera picture; the instruments are drawn again from the log when you replay the flight.	Nimmt das Kamerabild in eine Datei im Ordner der Flugprotokolle auf. Der Rekorder ist ein zweiter Datenstrom der Kamera; messen Sie die Videoverzögerung ein und aus, bevor Sie ihm im Flug vertrauen. Aus ist das normale Verhalten. Das Video ist das reine Kamerabild; die Instrumente werden beim Wiedergeben des Flugs aus dem Protokoll neu gezeichnet.
+Recording	Aufnahme
+While armed: a recording starts when the aircraft arms and ends when it disarms. Record button: a round button appears on the video screen; tap it to start and again to stop, with or without arming. In the replay of a logged flight, a recording made at the same time plays in a small window, in step with the 3D view.	Beim Scharfschalten: Die Aufnahme beginnt, wenn das Fluggerät scharf wird, und endet beim Entschärfen. Aufnahmetaste: Auf dem Videobild erscheint eine runde Taste; zum Starten und zum Beenden antippen, mit oder ohne Scharfschalten. Bei der Wiedergabe eines protokollierten Flugs läuft eine gleichzeitig gemachte Aufnahme in einem kleinen Fenster, im Takt mit der 3D-Ansicht.
+While armed	Beim Scharfschalten
+Record button	Aufnahmetaste
+Recording is not possible: {0}	Aufnahme nicht möglich: {0}
+Recording stopped: storage almost full	Aufnahme beendet: Speicher fast voll
+Custom map	Eigene Karte
+Street	Straße
+No GPS position yet	Noch keine GPS-Position
+Map area saved: {0} tiles	Kartenbereich gespeichert: {0} Kacheln
+Waiting for the GPS position	Warten auf die GPS-Position
+Map + video	Karte + Video
+Save this area for offline	Diesen Bereich offline speichern
+Saving the map of this area for use without a network...	Die Karte dieses Bereichs wird für die Nutzung ohne Netz gespeichert...
+Follow aircraft	Fluggerät folgen
+Show home	Startpunkt zeigen
+Range rings	Entfernungsringe
+Zoom in	Vergrößern
+Zoom out	Verkleinern
+Home {0} m	Start {0} m
+Map area partly saved: {0} tiles, some could not be fetched	Kartenbereich teilweise gespeichert: {0} Kacheln, einige konnten nicht geladen werden

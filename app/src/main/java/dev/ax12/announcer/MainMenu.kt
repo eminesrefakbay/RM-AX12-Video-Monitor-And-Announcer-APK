@@ -34,6 +34,8 @@ class MainMenu(
     private val onAircraft: () -> Unit,
     private val dashboardOn: () -> Boolean,
     private val onDashboard: () -> Unit,
+    private val mapPageOn: () -> Boolean,
+    private val onMapPage: () -> Unit,
     private val onLogs: () -> Unit,
     private val sunlightOn: () -> Boolean,
     private val onSunlight: () -> Unit,
@@ -104,12 +106,13 @@ class MainMenu(
     private val batteryTile = Tile(tr("Battery"), false) { onBattery() }              // the same: the new pack shows on the tile
     private val aircraftTile = Tile(tr("Aircraft"), true) { onAircraft() }
     private val dashboardTile = Tile(tr("Dashboard"), true) { onDashboard() }       // the other page: cards only, no video
+    private val mapTile = Tile(tr("Map + video"), true) { onMapPage() }              // the third page: the live map and the video, one large and one small
     private val logsTile = Tile(tr("Flight logs"), true) { onLogs() }
     private val sunlightTile = Tile(tr("Sunlight"), false) { onSunlight() }          // stays open, so the new look can be seen at once
     private val settingsTile = Tile(tr("Settings"), true) { onSettings() }
     private val exitTile = Tile(tr("Exit"), true) { onExit() }
 
-    private val tiles = listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile, dashboardTile, logsTile, settingsTile, exitTile)
+    private val tiles = listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile, dashboardTile, mapTile, logsTile, settingsTile, exitTile)
     private var boxView: LinearLayout? = null
 
     /** The colours of the box and the tiles, set again whenever the menu is drawn, because the theme may have changed. */
@@ -130,7 +133,7 @@ class MainMenu(
         box.background = CardStyle.panelBackground(density, Sunlight.c(CardStyle.MENU))     // the video shows through
         box.setPadding(dp(8), dp(8), dp(8), dp(8))
         box.isClickable = true
-        for (row in listOf(listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile), listOf(dashboardTile, logsTile, settingsTile, exitTile))) {
+        for (row in listOf(listOf(rulesTile, speechTile, batteryTile, aircraftTile, sunlightTile), listOf(dashboardTile, mapTile, logsTile, settingsTile, exitTile))) {
             val line = LinearLayout(activity)
             line.orientation = LinearLayout.HORIZONTAL
             for (t in row) line.addView(t.view, LinearLayout.LayoutParams(dp(104), dp(112)).also { it.setMargins(dp(4), dp(4), dp(4), dp(4)) })
@@ -157,6 +160,7 @@ class MainMenu(
         batteryTile.set("battery", batteryName(), Sunlight.c(CardStyle.ACCENT))
         aircraftTile.set("aircraft", aircraftName(), Sunlight.c(CardStyle.ACCENT))
         dashboardTile.set(if (dashboardOn()) "video" else "dashboard", "", 0, nameText = if (dashboardOn()) tr("Video") else tr("Dashboard"))
+        mapTile.set(if (mapPageOn()) "video" else "map", "", 0, nameText = if (mapPageOn()) tr("Video") else tr("Map + video"))
         logsTile.set("logs", "", 0)
         settingsTile.set("gear", "", 0)
         exitTile.set("exit", "", 0, iconColor = Sunlight.c(0xFFFF8A80.toInt()), nameColor = Sunlight.c(0xFFFF8A80.toInt()))          // apart from the others: a warning colour

@@ -64,6 +64,10 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         private set
     @Volatile private var message = tr("Starting...")
 
+    /** The video recorder (Settings > Expert settings > Video recording): when it is on, the camera session gets its encoder as a second output. */
+    var recorder: VideoRecorder? = null
+    private var recorderFailed = false
+
     var rotation: Int = Prefs.rotation(activity)
         private set
     var cameraId: String? = Prefs.cameraId(activity)
@@ -226,6 +230,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
     /** Open the camera again with the current settings (the video latency lab switches take effect this way). */
     fun restart() {
         main.removeCallbacks(retry)
+        recorderFailed = false
         closeCamera()
         if (running) {
             applyMode()
@@ -319,10 +324,18 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
             st.setDefaultBufferSize(bufW, bufH)
             surface = Surface(st)
         }
+        val targets = ArrayList<Surface>()
+        targets.add(surface)
+        val rec = recorder
+        val recSurface: Surface? = if (rec != null && Prefs.int(activity, "recMode", 0) != 0 && !recorderFailed) {
+            rec.rotation = rotation
+            rec.prepare(bufW, bufH)
+        } else null
+        if (recSurface != null) targets.add(recSurface)
         try {
             val request = createRequest(d)
-            request.addTarget(surface)
-            d.createCaptureSession(listOf(surface), object : CameraCaptureSession.StateCallback() {
+            for (t in targets) request.addTarget(t)
+            d.createCaptureSession(targets, object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(s: CameraCaptureSession) {
                     if (!running) {
                         s.close()
@@ -338,11 +351,17 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
                     }
                 }
                 override fun onConfigureFailed(s: CameraCaptureSession) {
-                    message = tr("Camera session failed")
+                    if (recSurface != null) {                       // the camera does not take a second stream: carry on without recording
+                        recorderFailed = true
+                        message = tr("The camera cannot record while it shows the picture")
+                    } else {
+                        message = tr("Camera session failed")
+                    }
                     scheduleRetry()
                 }
             }, handler)
         } catch (e: Exception) {
+            if (recSurface != null) recorderFailed = true
             message = tr("Session error: {0}", e.message)
             scheduleRetry()
         }
@@ -425,6 +444,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         opening = false
         try { session?.close() } catch (e: Exception) { }
         session = null
+        recorder?.release()
         try { device?.close() } catch (e: Exception) { }
         device = null
     }

@@ -1028,3 +1028,32 @@ Back to normal	恢复正常
 Switch all expert settings back to normal	将所有高级设置恢复正常
 Switch every expert setting back to its normal value? The video restarts; the serial link choice applies the next time the app starts.	把每个高级设置都恢复为正常值吗？视频会重新启动；串口连接的选择在应用下次启动时生效。
 Switch back	恢复
+The camera cannot record while it shows the picture	相机在显示画面时无法录像
+Stop recording	停止录像
+Start recording	开始录像
+Your footage of this flight plays in a small window. Drag it to move it; the buttons under it change its size and its timing.	这次飞行的录像会在小窗口里播放。拖动可移动窗口，下面的按钮可改变大小和时间对齐。
+No footage at this moment	此刻没有录像
+Footage	录像
+Video recording (test)	视频录制（实验）
+Records the camera's picture to a file in the flight log folder. The recorder is a second stream of the camera, so measure the video delay with it on and off before you trust it in flight. Off is the normal behavior. The video is the clean camera picture; the instruments are drawn again from the log when you replay the flight.	把相机画面录成文件，保存在飞行日志文件夹里。录制相当于给相机多开一路视频流，飞行中使用前请在开和关两种状态下测量视频时间差。关闭是正常状态。视频是原始的相机画面，回放飞行时仪表会按日志重新绘制。
+Recording	录像
+While armed: a recording starts when the aircraft arms and ends when it disarms. Record button: a round button appears on the video screen; tap it to start and again to stop, with or without arming. In the replay of a logged flight, a recording made at the same time plays in a small window, in step with the 3D view.	解锁时：飞机解锁时开始录像，上锁时结束。录像按钮：视频画面上会出现一个圆形按钮，点一下开始，再点一下停止，解锁与否都可以。回放有日志的飞行时，同时录下的视频会在小窗口里与 3D 画面同步播放。
+While armed	解锁时
+Record button	录像按钮
+Recording is not possible: {0}	无法录像：{0}
+Recording stopped: storage almost full	录像已停止：存储空间几乎已满
+Custom map	自选地图
+Street	平面
+No GPS position yet	还没有 GPS 位置
+Map area saved: {0} tiles	附近地图已保存：{0} 块
+Waiting for the GPS position	等待 GPS 位置
+Map + video	地图加视频
+Save this area for offline	保存附近地图供离线使用
+Saving the map of this area for use without a network...	正在保存附近的地图，供没有网络时使用...
+Follow aircraft	跟随飞机
+Show home	显示起飞点
+Range rings	距离圈
+Zoom in	放大
+Zoom out	缩小
+Home {0} m	距起飞点 {0} 米
+Map area partly saved: {0} tiles, some could not be fetched	附近地图只保存了一部分：{0} 块，有些没能下载

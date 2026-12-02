@@ -97,6 +97,18 @@ class MainActivity : Activity() {
     private lateinit var diagPanel: InfoPanel
     private lateinit var replayUi: ReplayOverlay
     private var replay: ReplayEngine? = null
+    private lateinit var recorder: VideoRecorder           // Settings > Expert settings > Video recording (off by default)
+    private lateinit var recButton: FrameLayout
+    private lateinit var recDot: View
+    private lateinit var recPill: TextView
+    private lateinit var replayVideo: ReplayVideo           // the footage of a logged flight, in a small window of the replay
+    private lateinit var mapPage: MapPage                   // the third page: the live map and the video, one large and one small
+    private var mapPageOn = false
+    private var recButtonOn = false
+    private var recDotState = -1
+    private var recErrorShown = ""
+    private var recErrorUntil = 0L
+    private var footageHintShown = false
     private var replayPath: FlightPath? = null
     private lateinit var flight3d: Flight3DView           // the 3D replay: drawn over the backdrop, under the cards
     private var replayStats = FlightStats()               // the replay's own statistics: the live ones are never touched
@@ -294,6 +306,8 @@ class MainActivity : Activity() {
         welcomeGuide = WelcomeGuide(this) { }
         logDir = File(getExternalFilesDir(null) ?: filesDir, "flights")
         flightLogger = FlightLogger(logDir, FlightLogger.Wall { System.currentTimeMillis() }, FlightLogger.MetaSource { logMeta() })
+        recorder = VideoRecorder(logDir)
+        camera.recorder = recorder
         logViewer = LogViewerPanel(this, { logDir }, { if (flightLogger.isLogging()) flightLogger.currentFile() else null }, { f -> startReplayFrom(f) }, { f -> openSummary(f) })
         replayUi = ReplayOverlay(this, object : ReplayOverlay.Actions {
             override fun toggle() { replay?.toggle() }
@@ -329,8 +343,16 @@ class MainActivity : Activity() {
         warningText.elevation = dp(7).toFloat()
         connectBanner.view.elevation = dp(7).toFloat()
         replayUi.tag.elevation = dp(16).toFloat()
+        buildRecordingUi(frame)
+        replayVideo = ReplayVideo(this)
+        replayVideo.attach(frame)
+        val mapAgent = "AX-HUD/" + (try { packageManager.getPackageInfo(packageName, 0).versionName ?: "?" } catch (e: Exception) { "?" }) + " (+https://github.com/eminesrefakbay/RM-AX12-Video-Monitor-And-Announcer-APK)"
+        mapPage = MapPage(this, frame, texture, mapAgent) { }
+        mapPage.attach()
         dashboardOn = Prefs.bool(this, "dashPage", false)
         if (dashboardOn) dashboard.showNow()
+        mapPageOn = !dashboardOn && Prefs.bool(this, "mapPage", false)
+        if (mapPageOn) mapPage.show(Prefs.bool(this, "mapFocus", true))
         reloadLogConfig()
         frame.addView(rulesPanel.root, full)
         frame.addView(warnPanel.root, FrameLayout.LayoutParams(full))
@@ -355,6 +377,8 @@ class MainActivity : Activity() {
             { chooseAircraft() },
             { dashboardOn },
             { toggleDashboard() },
+            { mapPageOn },
+            { toggleMapPage() },
             { logViewer.show() },
             { Sunlight.on },
             { toggleSunlight() },
@@ -417,7 +441,7 @@ class MainActivity : Activity() {
     }
 
     /** Not on the dashboard, not while editing, not over a panel, not while the aircraft is armed (nothing may pop up over the picture in flight). */
-    private fun videoEditAllowed(): Boolean = !(dashboardOn || editingLayout || anyOverlayOpen() || flightStats.armed() || splash?.isShowing == true)
+    private fun videoEditAllowed(): Boolean = !(dashboardOn || mapPageOn || editingLayout || anyOverlayOpen() || flightStats.armed() || splash?.isShowing == true)
 
     private fun onMenuButton(x: Float, y: Float): Boolean {
         if (menuButton.visibility != View.VISIBLE) return false
@@ -704,6 +728,102 @@ class MainActivity : Activity() {
         ui.postDelayed(guideCheck, SplashOverlay.SHOW_MS + 1200L)
     }
 
+    /** The Record button (mode "Record button") and the small REC timer; both are hidden unless recording is switched on in the Expert settings. */
+    private fun buildRecordingUi(frame: FrameLayout) {
+        val density = resources.displayMetrics.density
+        recButton = FrameLayout(this)
+        recButton.background = android.graphics.drawable.GradientDrawable().also {
+            it.shape = android.graphics.drawable.GradientDrawable.OVAL
+            it.setColor(0x66000000)
+            it.setStroke((3f * density).toInt(), android.graphics.Color.WHITE)
+        }
+        recDot = View(this)
+        recButton.addView(recDot, FrameLayout.LayoutParams(dp(24), dp(24), android.view.Gravity.CENTER))
+        recButton.isClickable = true
+        recButton.visibility = View.GONE
+        recButton.elevation = dp(5).toFloat()
+        recButton.setOnClickListener { recButtonOn = !recButtonOn; updateRecording() }
+        val lp = FrameLayout.LayoutParams(dp(64), dp(64), android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL)
+        lp.rightMargin = dp(12)
+        frame.addView(recButton, lp)
+
+        recPill = TextView(this)
+        recPill.textSize = 13f
+        recPill.setTextColor(android.graphics.Color.WHITE)
+        recPill.setTypeface(null, android.graphics.Typeface.BOLD)
+        recPill.setPadding(dp(12), dp(4), dp(12), dp(4))
+        recPill.visibility = View.GONE
+        recPill.elevation = dp(5).toFloat()
+        val plp = FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL)
+        plp.topMargin = dp(8)
+        frame.addView(recPill, plp)
+    }
+
+    /** Every tick: decides whether a file is being written (armed, or the button), and shows the button and the timer. */
+    private fun updateRecording() {
+        val mode = Prefs.int(this, "recMode", 0)
+        if (mode != 2) recButtonOn = false
+        val err = recorder.error
+        val now = SystemClock.elapsedRealtime()
+        if (err.isNotEmpty() && err != recErrorShown) {
+            recErrorShown = err
+            recErrorUntil = now + 8000
+            Diagnostics.event("recorder", err, "warn")
+        }
+        if (err.isNotEmpty() && recButtonOn) recButtonOn = false           // the recorder stopped by itself: the button shows stopped
+        val want = when (mode) { 1 -> flightStats.armed(); 2 -> recButtonOn; else -> false }
+        recorder.setWanted(want)
+        val recording = recorder.isRecording()
+        val onVideo = replay == null && !dashboardOn
+        val buttonShown = mode == 2 && !anyOverlayOpen() && !dashboardOn
+        recButton.visibility = if (buttonShown) View.VISIBLE else View.GONE
+        recButton.contentDescription = if (recButtonOn || recording) tr("Stop recording") else tr("Start recording")
+        val state = if (recording || recButtonOn) 1 else 0
+        if (state != recDotState) {
+            recDotState = state
+            recDot.background = android.graphics.drawable.GradientDrawable().also {
+                if (state == 1) it.shape = android.graphics.drawable.GradientDrawable.RECTANGLE else it.shape = android.graphics.drawable.GradientDrawable.OVAL
+                it.setColor(0xFFFF4D4D.toInt())
+            }
+        }
+        val text = when {
+            recording -> { val sec = recorder.elapsedMs() / 1000; String.format(java.util.Locale.US, "REC %d:%02d", sec / 60, sec % 60) }
+            err.isNotEmpty() && now < recErrorUntil -> err
+            want -> "REC ..."
+            else -> ""
+        }
+        if (text.isEmpty() || !onVideo) {
+            recPill.visibility = View.GONE
+        } else {
+            recPill.text = text
+            recPill.setBackgroundColor(if (recording) 0xCCC62828.toInt() else 0xCC5D4037.toInt())
+            recPill.visibility = View.VISIBLE
+        }
+    }
+
+    /** The recorded video of a logged flight, if there is one: the replay position plus this offset is where to look in it. */
+    private fun bindReplayVideo(log: FlightLog) {
+        replayVideo.unbind()
+        val startMs = log.metaNumber("started_ms", Double.NaN)
+        if (startMs.isNaN()) return
+        val found: RecordingStore.Match = (try {
+            RecordingStore.find(logDir, startMs.toLong(), log.durationMs(), RecordingStore.Duration { f -> videoLength(f) })
+        } catch (e: Exception) { null }) ?: return
+        replayVideo.bind(found.file, RecordingStore.offsetMs(startMs.toLong(), found.startMs))
+        if (!footageHintShown) {
+            footageHintShown = true
+            Toasts.make(this, tr("Your footage of this flight plays in a small window. Drag it to move it; the buttons under it change its size and its timing."), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun videoLength(f: File): Long {
+        val r = android.media.MediaMetadataRetriever()
+        return try {
+            r.setDataSource(f.absolutePath)
+            (r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION) ?: "0").toLong()
+        } catch (e: Exception) { -1L } finally { try { r.release() } catch (e: Exception) { } }
+    }
+
     override fun onPause() {
         stopTracker()
         synchronized(pollLock) {
@@ -717,6 +837,7 @@ class MainActivity : Activity() {
         ui.removeCallbacks(guideCheck)
         ui.removeCallbacks(holdFire)
         extras.onPause()                                // a landing that waits for the rest voltage is counted now
+        recButtonOn = false                             // a recording ends when the screen is left (the camera stops below)
         flightLogger.close()                            // the file is complete whenever the screen is left
         flightLogger.problem()?.takeIf { it.isNotEmpty() }?.let { Diagnostics.event("logger", it, "warn") }
         camera.stop()
@@ -725,6 +846,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (::mapPage.isInitialized) mapPage.close()
         stopTracker()
         synchronized(pollLock) {
             pollGeneration++
@@ -900,7 +1022,9 @@ class MainActivity : Activity() {
             if (lastTickAt != 0L) uiTiming.add(now, now - lastTickAt)
             lastTickAt = now
 
-            val stale = now - camera.lastFrameMs > 1000 && replay == null       // a replay has its own backdrop
+            updateRecording()
+            if (mapPageOn) mapPage.update(flightStats)
+            val stale = now - camera.lastFrameMs > 1000 && replay == null && !(mapPageOn && mapPage.mapFocus)       // a replay has its own backdrop
             fader.set(noFeed, stale)                          // the grey no-video screen fades in and out
             if (stale) {
                 noVideo.update(camera.status())
@@ -1505,6 +1629,7 @@ class MainActivity : Activity() {
         if (flightStats.armed()) return                                   // flying: the live screen comes first
         if (log.rows < 2) { Toasts.make(this, tr("The log cannot be read: {0}", name), Toast.LENGTH_LONG).show(); return }
         stopReplay()
+        if (mapPageOn) mapPage.suspend(true)                              // the replay covers the screen; the map page comes back after it
         logViewer.hide()
         settingsPanel.hide()
         mainMenu.hide()
@@ -1516,6 +1641,7 @@ class MainActivity : Activity() {
         shown.started = log.meta("started", "")
         val title = tr("REPLAY") + "  " + LogText.dateTime(shown) + (if (log.meta("aircraft", "").isEmpty()) "" else "  \u00B7  " + log.meta("aircraft", ""))
         replayUi.show(title)
+        bindReplayVideo(log)
         extras.replayMode(true)
         val path = FlightPath.build(log)
         replayPath = path
@@ -1555,6 +1681,8 @@ class MainActivity : Activity() {
         if (replay == null) return
         replay = null
         replayPath = null
+        if (mapPageOn) mapPage.suspend(false)
+        replayVideo.unbind()
         flight3d.bind(null)
         flight3d.visibility = View.GONE
         replayUi.hide()
@@ -1648,6 +1776,7 @@ class MainActivity : Activity() {
             rebuildReplay(r.positionMs())
         }
         flight3d.setClock(r.positionExact(), r.playing(), r.speed())
+        replayVideo.sync(r.positionMs(), r.playing(), r.speed())
         replayUi.update(r.positionMs(), r.durationMs(), r.playing(), r.speedIndex())
     }
 
@@ -1796,7 +1925,20 @@ class MainActivity : Activity() {
     /** Switches the page: the video with its cards, or the dashboard (cards only). The camera rests while the dashboard is shown. */
     private fun toggleDashboard() { setDashboard(!dashboardOn) }
 
+    /** The Map + video tile of the menu: to the map page and back to the video page. */
+    private fun toggleMapPage() { setMapPage(!mapPageOn) }
+
+    private fun setMapPage(on: Boolean) {
+        if (on == mapPageOn) return
+        if (on && dashboardOn) setDashboard(false)
+        mapPageOn = on
+        Prefs.setBool(this, "mapPage", on)
+        if (on) mapPage.show(Prefs.bool(this, "mapFocus", true)) else mapPage.hide()
+        showMenuButton(4000)
+    }
+
     private fun setDashboard(on: Boolean) {
+        if (on && mapPageOn) setMapPage(false)
         dashboardOn = on
         Prefs.setBool(this, "dashPage", on)
         if (on) {

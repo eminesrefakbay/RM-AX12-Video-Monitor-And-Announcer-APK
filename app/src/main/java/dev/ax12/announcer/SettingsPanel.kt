@@ -962,6 +962,15 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             host.restartVideo()
         }
 
+        section(tr("Video recording (test)"))
+        note(tr("Records the camera's picture to a file in the flight log folder. The recorder is a second stream of the camera, so measure the video delay with it on and off before you trust it in flight. Off is the normal behavior. The video is the clean camera picture; the instruments are drawn again from the log when you replay the flight."))
+        valueRow(tr("Recording"), recModeLabel()) {
+            Prefs.setInt(activity, "recMode", (Prefs.int(activity, "recMode", 0) + 1) % 3)
+            host.restartVideo()
+            refresh()
+        }
+        note(tr("While armed: a recording starts when the aircraft arms and ends when it disarms. Record button: a round button appears on the video screen; tap it to start and again to stop, with or without arming. In the replay of a logged flight, a recording made at the same time plays in a small window, in step with the 3D view."))
+
         section(tr("Test tools"))
         toggle(tr("Show the variables panel (every value the radio sends)"), host.variablesOn()) { host.setVariablesOn(it) }
         toggle(tr("Test channels: sliders instead of the radio"), host.testChannelsOn()) { host.setTestChannelsOn(it) }
@@ -972,12 +981,19 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
             confirm(tr("Switch every expert setting back to its normal value? The video restarts; the serial link choice applies the next time the app starts."), tr("Switch back")) {
                 Prefs.setInt(activity, "sdkLink", SdkLink.DEFAULT)
                 for (k in arrayOf("latRecord", "latQuiet", "lat720", "latSurface")) Prefs.setBool(activity, k, false)
+                Prefs.setInt(activity, "recMode", 0)
                 host.setVariablesOn(false)
                 host.setTestChannelsOn(false)
                 host.restartVideo()
                 refresh()
             }
         }
+    }
+
+    private fun recModeLabel(): String = when (Prefs.int(activity, "recMode", 0)) {
+        1 -> tr("While armed")
+        2 -> tr("Record button")
+        else -> tr("Off")
     }
 
     private companion object {
