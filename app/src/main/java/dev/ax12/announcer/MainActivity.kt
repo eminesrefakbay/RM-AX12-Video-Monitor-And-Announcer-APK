@@ -1044,7 +1044,7 @@ class MainActivity : Activity() {
 
             updateRecording()
             if (mapPageOn) {
-                mapPage?.update(flightStats)
+                mapPage?.update(flightStats, latestNumbers)
                 if (now - mapPageSince > 3000 && Prefs.bool(this@MainActivity, "mapPageGuard", false)) Prefs.setBool(this@MainActivity, "mapPageGuard", false)      // it has run long enough
             }
             val stale = now - camera.lastFrameMs > 1000 && replay == null && !(mapPageOn && mapPage?.mapFocus == true)       // a replay has its own backdrop

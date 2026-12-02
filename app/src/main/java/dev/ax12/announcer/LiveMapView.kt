@@ -123,6 +123,36 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
 
     fun bind(fs: FlightStats) { stats = fs }
 
+    // Before arming the flight statistics have no home point, but the map should work as soon as the telemetry has a GPS fix: the first fix
+    // is then the reference of the map and the aircraft is drawn on it (no home, rings or track until the flight starts).
+    private var preSet = false
+    private var preLat = 0.0
+    private var preLon = 0.0
+    private var preE = 0.0
+    private var preN = 0.0
+    private var preHeading = Double.NaN
+
+    /** The telemetry of this moment (gps_lat, gps_lon, sats, yaw, gps_heading). Called from the page about ten times a second. */
+    fun feed(v: Map<String, Double>) {
+        val lat = v["gps_lat"]
+        val lon = v["gps_lon"]
+        val sats = v["sats"]
+        val fix = lat != null && lon != null && (sats == null || sats >= 5) && !(lat == 0.0 && lon == 0.0)
+        if (!fix) return
+        if (!preSet || Math.hypot(MapTiles.eastM(preLat, preLon, lon!!), MapTiles.northM(preLat, lat!!)) > 20000.0) {
+            preSet = true
+            preLat = lat!!
+            preLon = lon!!
+        }
+        preE = MapTiles.eastM(preLat, preLon, lon!!)
+        preN = MapTiles.northM(preLat, lat!!)
+        val yaw = v["yaw"]
+        val course = v["gps_heading"]
+        preHeading = if (yaw != null) ((yaw % 360) + 360) % 360 else course ?: preHeading
+    }
+
+    private fun homed(): Boolean = stats?.hasHome() == true
+
     /** Reads the kind of map from Settings > Overlays/Replay map (the same choice the 3D replay uses). */
     fun reloadSource() {
         type = MapTiles.effectiveType(Prefs.int(context, "mapType", 0), Prefs.string(context, "mapUrl", ""))
@@ -153,7 +183,7 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
     fun followAircraft() { follow = true; invalidate() }
 
     /** Centres on the home point and stops following. */
-    fun showHome() { follow = false; cx = 0.0; cy = 0.0; invalidate() }
+    fun showHome() { if (!homed()) { follow = true } else { follow = false; cx = 0.0; cy = 0.0 }; invalidate() }
 
     fun toggleRings(): Boolean { rings = !rings; invalidate(); return rings }
 
@@ -243,9 +273,9 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
      */
     fun saveArea(done: (String) -> Unit) {
         val fs = stats
-        if (saving || fs == null || !fs.hasHome()) { done(tr("No GPS position yet")); return }
-        val homeLat = fs.homeLat()
-        val homeLon = fs.homeLon()
+        if (saving || fs == null || !(fs.hasHome() || preSet)) { done(tr("No GPS position yet")); return }
+        val homeLat = if (fs.hasHome()) fs.homeLat() else preLat
+        val homeLon = if (fs.hasHome()) fs.homeLon() else preLon
         val lat = homeLat + Math.toDegrees(cy / FlightPath.EARTH_M)
         val lon = homeLon + Math.toDegrees(cx / (FlightPath.EARTH_M * Math.max(0.05, Math.cos(Math.toRadians(homeLat)))))
         val tpl = template
@@ -301,15 +331,18 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
         val h = height.toFloat()
         c.drawRect(0f, 0f, w, h, ground)
         val fs = stats
-        if (fs == null || !fs.hasHome()) {
+        val homed = fs != null && fs.hasHome()
+        if (fs == null || !(homed || preSet)) {
             textPaint.textSize = (if (inset) 12f else 20f) * density
             c.drawText(tr("Waiting for the GPS position"), w / 2, h / 2, textPaint)
             drawBorder(c, w, h)
             return
         }
-        if (follow) { cx = fs.eastM(); cy = fs.northM() }
-        val homeLat = fs.homeLat()
-        val homeLon = fs.homeLon()
+        val acE = if (homed) fs.eastM() else preE
+        val acN = if (homed) fs.northM() else preN
+        if (follow) { cx = acE; cy = acN }
+        val homeLat = if (homed) fs.homeLat() else preLat
+        val homeLon = if (homed) fs.homeLon() else preLon
         val s = if (inset) INSET_SCALE.coerceAtMost(scale) else scale
         val ccx = cx
         val ccy = cy
@@ -340,7 +373,7 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
         }
 
         // ---- range rings round home
-        if (rings && !inset) {
+        if (rings && !inset && homed) {
             var step = RING_STEPS[RING_STEPS.size - 1]
             for (r in RING_STEPS) if (r * s >= 90 * density) { step = r; break }
             val hx = px(0.0, ccx, s, w)
@@ -355,7 +388,7 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
         }
 
         // ---- the track and the line home to aircraft
-        val n = fs.trailSize()
+        val n = if (homed) fs.trailSize() else 0
         if (n >= 2) {
             path.reset()
             for (i in 0 until n) {
@@ -365,19 +398,21 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
             }
             c.drawPath(path, trailPaint)
         }
-        val ax = px(fs.eastM(), ccx, s, w)
-        val ay = py(fs.northM(), ccy, s, h)
+        val ax = px(acE, ccx, s, w)
+        val ay = py(acN, ccy, s, h)
         val hx = px(0.0, ccx, s, w)
         val hy = py(0.0, ccy, s, h)
-        if (!inset) c.drawLine(hx, hy, ax, ay, linePaint)
+        if (!inset && homed) c.drawLine(hx, hy, ax, ay, linePaint)
 
         // ---- home and the aircraft
         val unit = (if (inset) 0.6f else 1f) * density
-        homePaint.color = 0xFF2E7D32.toInt()
-        c.drawCircle(hx, hy, 12f * unit, homePaint)
-        homePaint.color = Color.WHITE
-        c.drawCircle(hx, hy, 12f * unit, ringStroke(3f * unit))
-        val hdg = fs.headingDeg().let { if (it.isNaN()) 0.0 else it }
+        if (homed) {
+            homePaint.color = 0xFF2E7D32.toInt()
+            c.drawCircle(hx, hy, 12f * unit, homePaint)
+            homePaint.color = Color.WHITE
+            c.drawCircle(hx, hy, 12f * unit, ringStroke(3f * unit))
+        }
+        val hdg = (if (homed) fs.headingDeg() else preHeading).let { if (it.isNaN()) 0.0 else it }
         c.save()
         c.translate(ax, ay)
         c.rotate(hdg.toFloat())

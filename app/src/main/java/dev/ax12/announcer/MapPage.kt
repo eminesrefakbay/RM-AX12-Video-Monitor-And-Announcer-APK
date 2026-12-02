@@ -108,7 +108,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         typeButton = button(map.typeName()) { it.text = map.cycleType() }
         val row1 = LinearLayout(activity)
         row1.orientation = LinearLayout.HORIZONTAL
-        val gap = { LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).also { p -> p.rightMargin = dp(8) } }
+        val gap = { LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).also { p -> p.rightMargin = dp(8) } }       // every button of a row gets an equal share, so no label is squeezed
         row1.addView(typeButton, gap())
         row1.addView(button(tr("Save this area for offline")) {
             Toasts.make(activity, tr("Saving the map of this area for use without a network..."), Toast.LENGTH_SHORT).show()
@@ -121,10 +121,10 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         row2.addView(button(tr("Range rings")) { map.toggleRings() }, gap())
         val bottom = LinearLayout(activity)
         bottom.orientation = LinearLayout.VERTICAL
-        bottom.addView(row1, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).also { it.bottomMargin = dp(8) })
-        bottom.addView(row2)
+        bottom.addView(row1, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).also { it.bottomMargin = dp(8) })
+        bottom.addView(row2, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         buttonGroups.add(bottom)
-        controls.addView(bottom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).also { it.leftMargin = dp(24); it.bottomMargin = dp(24) })
+        controls.addView(bottom, FrameLayout.LayoutParams(dp(BUTTONS_WIDTH_DP), FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).also { it.leftMargin = dp(24); it.bottomMargin = dp(24) })
 
         val zoom = LinearLayout(activity)
         zoom.orientation = LinearLayout.VERTICAL
@@ -135,7 +135,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         zoom.addView(plus, LinearLayout.LayoutParams(dp(SMALL_BUTTON_DP), dp(SMALL_BUTTON_DP)).also { it.bottomMargin = dp(8) })
         zoom.addView(minus, LinearLayout.LayoutParams(dp(SMALL_BUTTON_DP), dp(SMALL_BUTTON_DP)))
         buttonGroups.add(zoom)
-        controls.addView(zoom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).also { it.rightMargin = dp(24); it.topMargin = dp(24) })
+        controls.addView(zoom, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).also { it.rightMargin = dp(24); it.topMargin = dp(64) })       // below the MENU button
     }
 
     /** Adds the map and its buttons to the screen: the map just above the video, the buttons above everything of the video page. */
@@ -340,7 +340,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     }
 
     /** Called on every tick of the screen: redraws the map about ten times a second and refreshes the two chips. */
-    fun update(fs: FlightStats) {
+    fun update(fs: FlightStats, numbers: Map<String, Double>) {
         if (!isShowing) return
         val now = SystemClock.elapsedRealtime()
         if (now - lastUpdate < 100) return
@@ -351,6 +351,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         }
         guarded {
             map.bind(fs)
+            map.feed(numbers)
             map.invalidate()
             if (mapFocus) {
                 val d = fs.distanceNow()
@@ -366,6 +367,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     private companion object {
         const val SMALL_BUTTON_DP = 40       // the buttons of the map are smaller than the 48 dp of the rest: they sit on the map and fade away
         const val GRIP_DP = 28
+        const val BUTTONS_WIDTH_DP = 480     // the two rows of buttons have this width, which stays left of the small window in its usual place
         const val BUTTONS_SECONDS = 5
     }
 }
