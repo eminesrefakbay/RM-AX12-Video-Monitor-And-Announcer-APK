@@ -26,6 +26,7 @@ import android.widget.Toast
 class MapPage(private val activity: Activity, private val frame: FrameLayout, private val video: View, userAgent: String, private val onFocus: (Boolean) -> Unit, private val onFail: (Throwable) -> Unit) {
     val map = LiveMapView(activity, userAgent)
     private val controls = FrameLayout(activity)
+    private val border = View(activity)                      // the white frame round the small video (a TextureView cannot show a foreground)
     private val homeChip = TextView(activity)
     private val heightChip = TextView(activity)
     private val typeButton: TextView
@@ -112,6 +113,10 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     /** Adds the map and its buttons to the screen: the map just above the video, the buttons above everything of the video page. */
     fun attach() {
         frame.addView(map, 2, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        border.visibility = View.GONE
+        border.isClickable = false
+        border.background = GradientDrawable().also { it.setColor(Color.TRANSPARENT); it.setStroke((3f * density).toInt(), Color.WHITE) }
+        frame.addView(border, FrameLayout.LayoutParams(dp(320), dp(180), Gravity.BOTTOM or Gravity.END))
         frame.addView(controls, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
     }
 
@@ -162,7 +167,9 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
             lp.bottomMargin = dp(24)
             video.layoutParams = lp
             video.elevation = dp(4).toFloat()
-            video.foreground = GradientDrawable().also { it.setColor(Color.TRANSPARENT); it.setStroke((3f * density).toInt(), Color.WHITE) }
+            border.layoutParams = FrameLayout.LayoutParams(lp).also { it.gravity = Gravity.BOTTOM or Gravity.END }
+            border.elevation = dp(5).toFloat()
+            border.visibility = View.VISIBLE
             video.setOnClickListener { swap(false) }
             controls.visibility = View.VISIBLE
         } else {
@@ -182,7 +189,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
     private fun restoreVideo() {
         video.layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         video.elevation = 0f
-        video.foreground = null
+        border.visibility = View.GONE
         video.setOnClickListener(null)
         video.isClickable = false
     }
