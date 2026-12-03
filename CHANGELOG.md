@@ -22,6 +22,7 @@ Setup wizard: the first start (and Settings, About, Run the setup wizard) opens 
 Map page: *Download area...* (and Settings > Display) fetches a map area before the flight from a typed centre (`36.8121, 34.6415`), a radius of 0.2 to 10 km and a sharpest zoom, with a tile count and size estimate first, progress and Cancel; at most 3000 tiles, widest zoom first, tiles already cached are skipped.
 The map page works without a GPS position: after a download (or *Show on the map* in the download dialog) it shows that area, remembers it, and shows it at the next start until a fix arrives; the first fix then takes the view over. Without a position there is no aircraft, home or track.
 Fixes from a code review: the maps wrap at the 180th meridian (tile columns, the download plan, the flight path and the live map no longer break there); every tile fetch uses its own temporary file, so two fetches of the same tile cannot share one; and when the system cannot make the native worker thread, the start returns "thread failed" (2) instead of ending the app.
+Fix: a named-port start whose worker thread could not be made locked the state twice and hung; the thread is now started outside the lock and the start returns "thread failed" (2).
 
 ## 1.17.5
 

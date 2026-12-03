@@ -99,6 +99,8 @@ public class MapDownloadTests {
         check(panel.contains("host.openMapDownload()") && main.contains("override fun openMapDownload()"), "Settings opens the download");
         check(view.contains("fun goTo(") && view.contains("browseSet") && view.contains("private fun rebase()") && page.contains("map.goTo(") && page.contains("\"mapArea\""), "the map can show a saved area without a GPS position");
         check(read(dir + "SettingsFile.java").contains("s(\"mapArea\")") && read(dir + "SettingsFile.java").contains("d(\"mapArea\""), "the settings file knows mapArea");
+        int callAt = bridge.indexOf("if (!startWorker(s)) return 2;");
+        check(callAt > 0 && bridge.lastIndexOf("std::lock_guard<std::mutex> lock(s.m);\n        if (!startWorker", callAt) < 0, "startWorker is never called while the state lock is held (it takes the lock itself)");
         System.out.println("MapDownloadTests: " + checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
     }

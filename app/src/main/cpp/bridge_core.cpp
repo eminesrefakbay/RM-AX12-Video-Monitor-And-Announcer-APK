@@ -319,9 +319,11 @@ int startWith(const std::string& appDataPath, bool requestDeviceInfo, const std:
     }
     if (!port.empty()) {
         // The first requests wait for the radio link (see workerLoop).
-        std::lock_guard<std::mutex> lock(s.m);
-        logLine(msSince(s.t0), "named port: the config request waits for the radio link (RC_MSGID_COMM_RECOVER)");
-        if (!startWorker(s)) return 2;
+        {
+            std::lock_guard<std::mutex> lock(s.m);
+            logLine(msSince(s.t0), "named port: the config request waits for the radio link (RC_MSGID_COMM_RECOVER)");
+        }
+        if (!startWorker(s)) return 2;       // outside the lock: startWorker takes it itself when the thread cannot be made
         return static_cast<int>(result);
     }
     // RadioMaster's demo asks for the device information first (the standard start does not).
