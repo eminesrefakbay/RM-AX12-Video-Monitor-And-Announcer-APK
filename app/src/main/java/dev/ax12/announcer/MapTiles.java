@@ -72,8 +72,27 @@ public final class MapTiles {
 
     /** Metres east of the origin, with the same flat-earth rule as {@link FlightPath#eastM}. */
     public static double eastM(double originLat, double originLon, double lon) {
-        return Math.toRadians(lon - originLon) * Math.cos(Math.toRadians(originLat)) * EARTH_M;
+        return Math.toRadians(lonDelta(lon - originLon)) * Math.cos(Math.toRadians(originLat)) * EARTH_M;
     }
+
+    /** A longitude difference brought into -180..180, so two points either side of the 180th meridian are close together (179.99 to -179.99 is 0.02, not 359.98). */
+    public static double lonDelta(double d) {
+        double r = d % 360.0;
+        if (r > 180.0) r -= 360.0;
+        else if (r < -180.0) r += 360.0;
+        return r;
+    }
+
+    /** The first and last tile column (not wrapped: they can be below 0 or at 2^z and more) that cover a longitude range at a zoom, at most one full turn of the world. */
+    public static int[] columns(double lonFrom, double lonTo, int z) {
+        int n = 1 << z;
+        int x0 = (int) Math.floor(lonToX(lonFrom, z)), x1 = (int) Math.floor(lonToX(lonTo, z));
+        if (x1 - x0 + 1 > n) x1 = x0 + n - 1;
+        return new int[]{x0, x1};
+    }
+
+    /** A tile column brought into 0..2^z-1: the world repeats at the 180th meridian. */
+    public static int wrapX(int x, int z) { return Math.floorMod(x, 1 << z); }
 
     /** Metres north of the origin. */
     public static double northM(double originLat, double lat) { return Math.toRadians(lat - originLat) * EARTH_M; }
@@ -119,14 +138,16 @@ public final class MapTiles {
         double dLat = Math.toDegrees(radiusM / EARTH_M);
         double dLon = Math.toDegrees(radiusM / (EARTH_M * Math.max(0.05, Math.cos(Math.toRadians(originLat)))));
         int n = 1 << z;
-        int x0 = clamp((int) Math.floor(lonToX(originLon - dLon, z)), n), x1 = clamp((int) Math.floor(lonToX(originLon + dLon, z)), n);
+        int[] cols = columns(originLon - dLon, originLon + dLon, z);
         int y0 = clamp((int) Math.floor(latToY(originLat + dLat, z)), n), y1 = clamp((int) Math.floor(latToY(originLat - dLat, z)), n);
         final double cx = lonToX(originLon, z), cy = latToY(originLat, z);
         List<Tile> out = new ArrayList<Tile>();
-        for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) out.add(new Tile(z, x, y));
+        // columns past either edge wrap round to the other side of the world; the distance sort below works with the unwrapped column
+        final java.util.Map<Tile, Integer> where = new java.util.IdentityHashMap<Tile, Integer>();
+        for (int y = y0; y <= y1; y++) for (int x = cols[0]; x <= cols[1]; x++) { Tile t = new Tile(z, wrapX(x, z), y); where.put(t, x); out.add(t); }
         java.util.Collections.sort(out, new java.util.Comparator<Tile>() {
             @Override public int compare(Tile a, Tile b) {
-                double da = Math.hypot(a.x + 0.5 - cx, a.y + 0.5 - cy), db = Math.hypot(b.x + 0.5 - cx, b.y + 0.5 - cy);
+                double da = Math.hypot(where.get(a) + 0.5 - cx, a.y + 0.5 - cy), db = Math.hypot(where.get(b) + 0.5 - cx, b.y + 0.5 - cy);
                 return Double.compare(da, db);
             }
         });

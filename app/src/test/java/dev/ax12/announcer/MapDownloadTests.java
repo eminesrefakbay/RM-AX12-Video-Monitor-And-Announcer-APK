@@ -67,6 +67,30 @@ public class MapDownloadTests {
         double[] back = MapDownload.parseCoordinates(MapDownload.coordinatesText(-12.345678, 45.678901));
         check(back != null && near(back[0], -12.345678) && near(back[1], 45.678901), "the text reads back");
 
+        // ---------- the 180th meridian
+        check(Math.abs(MapTiles.lonDelta(-179.99 - 179.99) - 0.02) < 1e-9 && Math.abs(MapTiles.lonDelta(179.99 + 179.99) + 0.02) < 1e-9 && MapTiles.lonDelta(10) == 10 && MapTiles.lonDelta(-180) == -180, "a longitude difference across 180 degrees is small");
+        check(Math.abs(MapTiles.eastM(0, 179.999, -179.999) - 222.4) < 1.0 && MapTiles.eastM(0, 179.999, -179.999) > 0, "east of a point just before the meridian is a few hundred metres, not 40000 km");
+        java.util.List<MapTiles.Tile> across = MapTiles.cover(0.0, 179.999, 2000, 14);
+        boolean low = false, high = false, bad = false;
+        for (MapTiles.Tile t : across) { if (t.x == 0) low = true; if (t.x == (1 << 14) - 1) high = true; if (t.x < 0 || t.x >= (1 << 14)) bad = true; }
+        check(low && high && !bad, "tiles at the 180th meridian come from both sides of the map");
+        MapDownload.Plan seam = MapDownload.plan(0.0, -179.999, 2000, 15, MapTiles.STREET);
+        int seamCount = 0;
+        for (int z = 12; z <= 15; z++) seamCount += MapTiles.cover(0.0, -179.999, 2000, z).size();
+        check(seam.total == seamCount && seam.tiles.size() == seamCount, "the count of a plan at the seam equals the tiles it lists");
+        Set<String> seamSeen = new HashSet<String>();
+        boolean seamDup = false;
+        for (MapTiles.Tile t : seam.tiles) if (!seamSeen.add(t.z + "/" + t.x + "/" + t.y)) seamDup = true;
+        check(!seamDup, "no tile twice at the seam");
+        check(MapTiles.wrapX(-1, 3) == 7 && MapTiles.wrapX(8, 3) == 0 && MapTiles.wrapX(3, 3) == 3, "tile columns wrap");
+        int[] wide = MapTiles.columns(-400, 400, 2);
+        check(wide[1] - wide[0] + 1 == 4, "a range wider than the world is one turn of it");
+        String dir2 = "app/src/main/java/dev/ax12/announcer/";
+        check(read(dir2 + "LiveMapView.kt").contains("MapTiles.wrapX(tx, z)") && read(dir2 + "FlightStats.java").contains("MapTiles.lonDelta") && read(dir2 + "FlightPath.java").contains("MapTiles.lonDelta"), "the map and the flight path wrap at the 180th meridian");
+        check(read(dir2 + "LiveMapView.kt").contains("Thread.currentThread().id") && read(dir2 + "MapLayer.kt").contains("Thread.currentThread().id") && !read(dir2 + "MapLayer.kt").contains("File(dest.path + \".part\")"), "every tile fetch has its own temporary file");
+        String bridge = read("app/src/main/cpp/bridge_core.cpp");
+        check(bridge.contains("bool startWorker(State& s)") && bridge.contains("catch (...)") && bridge.indexOf("std::thread(workerLoop)") == bridge.lastIndexOf("std::thread(workerLoop)"), "a worker thread that cannot be made gives result 2 instead of ending the app");
+
         // ---------- the pieces are in place
         String dir = "app/src/main/java/dev/ax12/announcer/";
         String page = read(dir + "MapPage.kt"), view = read(dir + "LiveMapView.kt"), panel = read(dir + "SettingsPanel.kt"), main = read(dir + "MainActivity.kt");

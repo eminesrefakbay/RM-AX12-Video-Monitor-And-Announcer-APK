@@ -260,6 +260,25 @@ Timeline timeline() {
 }
 
 namespace {
+// Starts the worker thread. std::thread throws when the system cannot make a thread (resources exhausted); the exception must not leave through
+// the JNI call, so the start is undone and the caller returns 2 (ThreadStartFailed), the result the Kotlin side already handles.
+bool startWorker(State& s) {
+    try {
+        s.worker = std::thread(workerLoop);
+        return true;
+    } catch (...) {
+        {
+            std::lock_guard<std::mutex> lock(s.m);
+            s.running = false;
+            s.snap.v[kSnapState] = 0;
+            logLine(msSince(s.t0), "worker thread could not be started");
+        }
+        rmaxSdk::setMessageCallback(nullptr, nullptr);
+        rmaxSdk::shutdown();
+        return false;
+    }
+}
+
 int startWith(const std::string& appDataPath, bool requestDeviceInfo, const std::string& port, int baudRate) {
     State& s = st();
     {
@@ -302,7 +321,7 @@ int startWith(const std::string& appDataPath, bool requestDeviceInfo, const std:
         // The first requests wait for the radio link (see workerLoop).
         std::lock_guard<std::mutex> lock(s.m);
         logLine(msSince(s.t0), "named port: the config request waits for the radio link (RC_MSGID_COMM_RECOVER)");
-        s.worker = std::thread(workerLoop);
+        if (!startWorker(s)) return 2;
         return static_cast<int>(result);
     }
     // RadioMaster's demo asks for the device information first (the standard start does not).
@@ -318,7 +337,7 @@ int startWith(const std::string& appDataPath, bool requestDeviceInfo, const std:
         std::lock_guard<std::mutex> lock(s.m);
         markRequest(s);
     }
-    s.worker = std::thread(workerLoop);
+    if (!startWorker(s)) return 2;
     return static_cast<int>(result);
 }
 }  // namespace

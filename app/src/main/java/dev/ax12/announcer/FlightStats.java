@@ -159,7 +159,7 @@ public final class FlightStats {
         }
         if (fix && homeSet) {
             posY = (lat - homeLat) * 111320.0;
-            posX = (lon - homeLon) * 111320.0 * Math.cos(Math.toRadians(homeLat));
+            posX = MapTiles.lonDelta(lon - homeLon) * 111320.0 * Math.cos(Math.toRadians(homeLat));
             distNow = Math.hypot(posX, posY);
             maxDist = max(maxDist, distNow);
             addTrailPoint(posX, posY);

@@ -84,7 +84,7 @@ public final class FlightPath {
     public long endMs() { return n == 0 ? 0 : t[n - 1]; }
 
     /** Latitude and longitude to metres east and north of the origin. */
-    public double eastM(double lon) { return Math.toRadians(lon - originLon) * Math.cos(Math.toRadians(originLat)) * EARTH_M; }
+    public double eastM(double lon) { return Math.toRadians(MapTiles.lonDelta(lon - originLon)) * Math.cos(Math.toRadians(originLat)) * EARTH_M; }
     public double northM(double lat) { return Math.toRadians(lat - originLat) * EARTH_M; }
 
     // ------------------------------------------------------------------ building

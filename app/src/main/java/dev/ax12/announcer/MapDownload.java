@@ -116,9 +116,9 @@ public final class MapDownload {
         double dLat = Math.toDegrees(radiusM / MapTiles.EARTH_M);
         double dLon = Math.toDegrees(radiusM / (MapTiles.EARTH_M * Math.max(0.05, Math.cos(Math.toRadians(lat)))));
         int n = 1 << z;
-        int x0 = clamp((int) Math.floor(MapTiles.lonToX(lon - dLon, z)), n), x1 = clamp((int) Math.floor(MapTiles.lonToX(lon + dLon, z)), n);
+        int[] cols = MapTiles.columns(lon - dLon, lon + dLon, z);
         int y0 = clamp((int) Math.floor(MapTiles.latToY(lat + dLat, z)), n), y1 = clamp((int) Math.floor(MapTiles.latToY(lat - dLat, z)), n);
-        return (x1 - x0 + 1) * (y1 - y0 + 1);
+        return (cols[1] - cols[0] + 1) * (y1 - y0 + 1);
     }
 
     private static int clamp(int v, int n) { return Math.max(0, Math.min(n - 1, v)); }

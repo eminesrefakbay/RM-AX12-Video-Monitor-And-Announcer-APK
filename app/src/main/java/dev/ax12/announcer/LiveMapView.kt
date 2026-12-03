@@ -283,7 +283,7 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
 
     private fun fetch(url: String, dest: File): Boolean {
         var c: HttpURLConnection? = null
-        val part = File(dest.path + ".part")
+        val part = File(dest.path + "." + Thread.currentThread().id + "." + System.nanoTime() + ".part")      // one file for each fetch: two fetches of the same tile never share one
         try {
             c = URL(url).openConnection() as HttpURLConnection
             c.connectTimeout = 8000
@@ -463,8 +463,8 @@ class LiveMapView(context: Context, private val userAgent: String) : View(contex
         if ((x1 - x0 + 1).toLong() * (y1 - y0 + 1) <= MAX_VISIBLE_TILES) {
             val n = 1 shl z
             for (ty in y0..y1) for (tx in x0..x1) {
-                if (tx < 0 || ty < 0 || tx >= n || ty >= n) continue
-                val t = MapTiles.Tile(z, tx, ty)
+                if (ty < 0 || ty >= n) continue
+                val t = MapTiles.Tile(z, MapTiles.wrapX(tx, z), ty)         // past the 180th meridian the map goes on with the tiles of the other side
                 val bmp = tileBitmap(t) ?: continue
                 val left = px(MapTiles.eastM(homeLat, homeLon, MapTiles.xToLon(tx.toDouble(), z)), ccx, s, w)
                 val right = px(MapTiles.eastM(homeLat, homeLon, MapTiles.xToLon(tx + 1.0, z)), ccx, s, w)

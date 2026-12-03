@@ -200,7 +200,7 @@ class MapLayer(context: Context, path: FlightPath, type: Int, custom: String, cu
 
     private fun fetch(url: String, dest: File): Boolean {
         var c: HttpURLConnection? = null
-        val part = File(dest.path + ".part")
+        val part = File(dest.path + "." + Thread.currentThread().id + "." + System.nanoTime() + ".part")      // one file for each fetch: two fetches of the same tile never share one
         try {
             c = URL(url).openConnection() as HttpURLConnection
             c.connectTimeout = 8000
