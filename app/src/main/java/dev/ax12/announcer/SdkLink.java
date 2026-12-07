@@ -8,16 +8,18 @@ package dev.ax12.announcer;
 /**
  * How the SDK opens the radio's serial link. Newer SDK versions take the port and the baud rate (RadioMaster's example:
  * initialize(path, "ttyS0")). With a port named the SDK opens it straight away; with no port it scans for one, which is what
- * takes about 12 seconds. Plain Java, tested on a PC.
+ * takes about 12 seconds. Since the SDK build of 7 Dec 2026 the named port works on every start, so it is the default; Automatic
+ * (scan) stays as a choice in the Expert settings. Plain Java, tested on a PC.
  */
 public final class SdkLink {
     public static final int COUNT = 2;
-    public static final int DEFAULT = 0;
+    /** Choice 1, the named port ttyS0. A stored choice of 0 (Automatic) is kept as it is. */
+    public static final int DEFAULT = 1;
     /** The radio's own serial port (the AX12 has only ttyS0). */
     public static final String PORT = "ttyS0";
     /** The radio's own link runs at 921600 (the stock app uses it too); the other rates in RadioMaster's help are the ELRS module's. */
     public static final int SDK_DEFAULT_BAUD = 921600;
-    private static final int[] BAUD = {SDK_DEFAULT_BAUD, 921600};   // choice 0 is Automatic: no port, the SDK's own baud rate
+    private static final int[] BAUD = {SDK_DEFAULT_BAUD, 921600};   // choice 0 is Automatic (scan): no port, the SDK's own baud rate; choice 1 is ttyS0 at 921600
 
     private SdkLink() {}
 

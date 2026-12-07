@@ -945,7 +945,7 @@ class SettingsPanel(private val activity: Activity, private val host: SettingsHo
 
         section(tr("Radio link"))
         valueRow(tr("Radio serial link (port)"), host.sdkLinkLabel()) { host.cycleSdkLink(); refresh() }
-        note(tr("The port ttyS0 is the radio's own serial port (921600 baud, the rate of the radio's own link; the baud setting in RadioMaster's app is for the ELRS module). Naming it lets the SDK open it at once instead of scanning for it (about 12 s), but in the first tests the radio configuration did not load on later starts, so Automatic is the default. A change applies the next time the app starts: close it from the menu and open it again."))
+        note(tr("The port ttyS0 is the radio's own serial port (921600 baud, the rate of the radio's own link; the baud setting in RadioMaster's app is for the ELRS module). Naming it lets the SDK open it at once instead of scanning for it (about 12 s). With the SDK build of 7 Dec 2026 it connects on every start, so it is the default; choose Automatic (scan) if a radio does not connect. A change applies the next time the app starts: close it from the menu and open it again."))
 
         section(tr("Video latency lab (test)"))
         note(tr("Switches to find out what the camera pipeline spends time on. Change one at a time and measure the delay with the stopwatch method. The video restarts when you change one. All off is the normal behavior."))

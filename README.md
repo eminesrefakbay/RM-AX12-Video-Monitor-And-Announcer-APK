@@ -80,8 +80,8 @@ The full list is in [CHANGELOG.md](CHANGELOG.md).
 2. Install it on the AX12 (allow installs from unknown sources when Android asks) and open it.
 3. Allow the **camera** permission: the HDMI input reaches Android as a camera.
 4. A short **welcome guide** explains the first steps. It can be shown again under *Settings > About > Show the welcome guide*.
-5. The video starts at once. The radio data (sticks, link quality, telemetry) appears after about **12 seconds**; that wait is inside the
-   RadioMaster SDK (see "Start-up time of the radio link"), and a banner counts the seconds.
+5. The video starts at once. The radio data (sticks, link quality, telemetry) appears **at once** (after about **12 seconds** if the serial link is
+   set to Automatic; see "Start-up time of the radio link"), and a banner counts the seconds.
 6. Choose your aircraft and battery pack first (MENU > Aircraft, Battery): their limits drive the warnings.
 
 The app looks for updates on the **Stable** channel by default (the tested releases). The Nightly channel is for people who want every build.
@@ -291,7 +291,7 @@ A new user starts in a **setup wizard** instead of a wall of settings: one card 
 1. **Welcome.** What the app is, that it only reads from the radio, and that it is an aid and not a safety system.
 2. **Language.** The language of the screen and of the voice (they can differ), and a voice test.
 3. **Check the picture.** A live line says whether the picture is coming in. Turn it until it is the right way up and choose fit or fill, while looking at it. If there is no picture, the page lists what to check: the HDMI cable, the goggles or video receiver, the camera permission.
-4. **Check the radio link.** Shows when the radio data arrives (about 12 seconds after the app opens, which is the RadioMaster SDK and not an error), the link quality, the battery voltage and the GPS satellites.
+4. **Check the radio link.** Shows when the radio data arrives (at once with the named port, about 12 seconds after the app opens in Automatic mode; this is the RadioMaster SDK and not an error), the link quality, the battery voltage and the GPS satellites.
 5. **Your aircraft and battery.** The name, Li-ion or LiPo, the number of cells and the capacity. **Read it from the battery** guesses the cell count from the voltage (for example 25.0 V is 6 cells); a pack that is not full may read low, so check it. The answers make the battery profile and the pack and make them the active ones; a profile or pack with the same name is updated, not added twice.
 6. **Find your arm switch.** Take the propellers off first. Put the switch in the DISARMED position and touch the first button, then in the ARMED position and touch the second. The channel that moved most (5 to 16) becomes the arm channel, with the thresholds at 75 % and 65 % of its travel (1750 and 1650 for a 1000 to 2000 switch). A switch that is lower when armed is reported with what to do (reverse the channel in the radio). The wizard only reads the radio: it does not arm anything.
 7. **Announcements.** Speech on or off, and a test.
@@ -523,12 +523,15 @@ font files are rebuilt with every character of the Chinese texts; then run the t
 
 ## Start-up time of the radio link
 
-**Why the sticks take about 12 seconds to move after the app starts.** Measured on an AX12 with the logcat of both apps: the SDK's own
-serial-port start-up takes a fixed ~12 s (11 of 12 recorded launches took 11.9 to 12.2 s from the SDK's first port scan to the port
-opening), and the first channel data arrives 24 ms after the port opens. AX-HUD's own part is about 1 s (the SDK call takes 22 ms).
-RadioMaster's stock app is told its serial ports up front (`ttyS0` and `ttyS4` at 921600 baud) and opens the port 4.4 s after it starts.
-The public SDK has no way to pass a port: `initialize()` only takes a data folder, it exports no other function for it, and
-`postMessage()` is not meant for it. So this time cannot be shortened from the app; it needs an SDK change by RadioMaster. The SDK developer confirmed in the SDK issue that the 12 seconds are a design consequence of the automatic serial-port discovery, which supports several device models, and said that RadioMaster will consider an API that takes the port and the baud rate, for example `initialize(dataFolder, portName, baudRate)`, in a future SDK. (The
+**Why the sticks used to take about 12 seconds to move after the app starts, and why they now move at once.** Measured on an AX12 with the logcat of both apps: when the SDK is not told a port, its own
+serial-port discovery takes a fixed ~12 s (11 of 12 recorded launches took 11.9 to 12.2 s from the SDK's first port scan to the port
+opening), and the first channel data arrives 24 ms after the port opens. RadioMaster's stock app is told its serial ports up front
+(`ttyS0` and `ttyS4` at 921600 baud) and opens the port 4.4 s after it starts. The SDK developer confirmed in the SDK issue that the 12 seconds are a design
+consequence of the automatic serial-port discovery, which supports several device models, and RadioMaster then added the port and the baud rate to
+`initialize(dataFolder, portName, baudRate)` (SDK of 27 Nov 2026). Since AX-HUD 1.17.6 the app names the port (`ttyS0` at 921600, the radio's own link rate), so the radio data
+arrives at once. With the first library of that API (27 Nov 2026) the named port connected on the first start after a boot but not on later starts;
+with the library rebuilt on 7 Dec 2026 it connected directly in a test on the radio, so it is now the default. If a radio does not connect, set
+Settings > Expert settings > Radio serial link to Automatic (scan), close the app from the menu and open it again. (The
 "denied" lines in logcat are harmless: this radio runs SELinux in permissive mode.)
 
 **What the app does about it**
@@ -538,7 +541,7 @@ The public SDK has no way to pass a port: `initialize()` only takes a data folde
   While it starts no data and no pretend data is shown.
 * **The link stays up as long as any screen of the app is on show.** That includes the text editor for the sound, warning and check
   rules, which is a separate screen: it no longer stops the link, however long you edit, and nothing has to be started again
-  (about 12 s without stick data) when you come back. The link is released only when the app has left the display (Home, another
+  (about 12 s without stick data in Automatic mode) when you come back. The link is released only when the app has left the display (Home, another
   app, screen off, or the app closed), and then at once, so the radio's serial port is free for the stock app.
 * **Rebuilds and file pickers.** A rebuild (changing language or aircraft, importing settings) and the screens other apps provide
   (the file pickers, the browser link) take the whole app off the display for a moment. The link is then kept for 10 s after a
@@ -565,7 +568,7 @@ screen. If you capture logcat with PowerShell's `>`, the file is UTF-16; use `| 
   with an icon, a name and, where there is something to show, its state: Speech shows On or Off, Battery the pack in use, Aircraft the
   aircraft in use, in words and in a coloured bar along the bottom (green On, red Off, blue for the pack and aircraft). Speech and
   Battery keep the menu open when tapped, so the new state can be seen at once.
-* **Connecting banner.** While the radio link comes up (the SDK needs about 12 s) a card at the top says "Connecting to the radio...
+* **Connecting banner.** While the radio link comes up (at once with the named port, about 12 s in Automatic mode) a card at the top says "Connecting to the radio...
   7 s" and shows a strip that fills towards 12 s; after 20 s it says what to check (close the RadioMaster app, check that the radio is
   on). It goes when the radio answers.
 * **HUD numbers** are set in Teko, a narrow bold face, drawn digit by digit in slots of equal width, so values do not jitter and take less

@@ -67,7 +67,7 @@ public final class SettingsFile {
     static {
         d("language", "auto"); d("speechLanguage", "same"); d("updateChannel", "stable");
         d("rotation", 0); d("fill", false); d("latRecord", false); d("latQuiet", false); d("lat720", false); d("latSurface", false); d("recMode", 0); d("recTurn", 270); d("mapPage", false); d("mapPageGuard", false); d("mapWinX", -1); d("mapWinY", -1); d("mapWinW", 25); d("mapFocus", true); d("videoSyncMs", 0); d("wizardPage", 0); d("wizardOn", false);
-        d("menuAlways", false); d("splashOn", true); d("updateAuto", true); d("replayModel", 0); d("replayTrail", 0); d("fpvTilt", 25); d("mapOn", true); d("mapType", 0); d("mapUrl", ""); d("mapCredit", ""); d("mapArea", ""); d("mapRelief", 1); d("mapFit", true); d("reserveOn", false); d("reserveSize", 1); d("reserveOpacity", 1); d("reserveHide", 2); d("reservePos", 0); d("sdkLink", 0); d("layoutWithAircraft", true);
+        d("menuAlways", false); d("splashOn", true); d("updateAuto", true); d("replayModel", 0); d("replayTrail", 0); d("fpvTilt", 25); d("mapOn", true); d("mapType", 0); d("mapUrl", ""); d("mapCredit", ""); d("mapArea", ""); d("mapRelief", 1); d("mapFit", true); d("reserveOn", false); d("reserveSize", 1); d("reserveOpacity", 1); d("reserveHide", 2); d("reservePos", 0); d("sdkLink", SdkLink.DEFAULT); d("layoutWithAircraft", true);
         d("sticksOn", false); d("sticksSize", 1); d("sticksPos", 0); d("sticksOpacity", 1);
         d("stickMode", 2); d("stickRoll", 1); d("stickPitch", 2); d("stickThrottle", 3); d("stickYaw", 4); d("stickInvert", 0);
         d("barsOn", true); d("warnBarOn", true); d("warnBarPos", 0);
