@@ -674,7 +674,7 @@ CRSF values older than 5 s are dropped, so a rule never acts on a stale reading.
 ## Build
 
 The RadioMaster SDK files are **not stored in this repository** (the SDK repository has its own licence, described in the notice below).
-The CI workflow clones <https://github.com/flyshark2024/rmAxSdk>, checks out the commit `82a9e45` (pinned in `.github/workflows/build.yml`, so that a change on their side cannot break the build or change what is shipped) and copies the five `.so` files (the SDK library is the dated `librmAxSdk1.20261127.so`, copied under its internal name `librmAxSdk1.so`) into
+The CI workflow clones <https://github.com/flyshark2024/rmAxSdk>, checks out the commit `873c92b` (pinned in `.github/workflows/build.yml`, so that a change on their side cannot break the build or change what is shipped) and copies the five `.so` files (the SDK library is the dated `librmAxSdk1.20261207.so`, copied under its internal name `librmAxSdk1.so`) into
 `app/src/main/jniLibs/arm64-v8a/` and the headers into `app/src/main/cpp/sdk-include/rmAxSdk1/` before building.
 Without those files the app still builds and runs on the test sliders.
 

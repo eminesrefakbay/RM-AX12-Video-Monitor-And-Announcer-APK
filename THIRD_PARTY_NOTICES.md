@@ -15,8 +15,8 @@ names and trademarks belong to their owners.
 
 ## RadioMaster AX SDK
 
-- Holder: RadioMaster. Published for app developers at <https://github.com/flyshark2024/rmAxSdk> (an older copy is at <https://github.com/Radiomaster-RC/RadiomasterAX_SDK>). The build uses the commit `82a9e4570a1c8f3782e2a886c93174575782478b` (27 Nov 2026), the first with `initialize(path, port, baudRate)`.
-- It reads the radio's channels and telemetry. Its libraries (`librmAxSdk1.so`, built from the dated `librmAxSdk1.20261127.so` of that commit) are included in the APK.
+- Holder: RadioMaster. Published for app developers at <https://github.com/flyshark2024/rmAxSdk> (an older copy is at <https://github.com/Radiomaster-RC/RadiomasterAX_SDK>). The build uses the commit `873c92b724030e4bd82c03a9c7596045118c9104` (7 Dec 2026), which has `initialize(path, port, baudRate)` (added in the 27 Nov 2026 commit).
+- It reads the radio's channels and telemetry. Its libraries (`librmAxSdk1.so`, built from the dated `librmAxSdk1.20261207.so` of that commit) are included in the APK.
 - The SDK is **not stored in this repository**: the build downloads it from RadioMaster's repository, so the terms RadioMaster publishes
   there apply to it. AX-HUD does not relicense it.
 - The SDK repository has a licence file ("SDK License, Copyright (c) RadioMaster"): permission to use, copy, distribute and redistribute the SDK binaries and headers for commercial and non-commercial applications. Its text is in the app (About) and in `app/src/main/assets/licenses/RadioMaster-SDK-LICENSE.txt`. Before it was added, the SDK developer had stated in a public issue (Nov 2026): "we do not impose any restrictions on the use or redistribution of the sdk."
