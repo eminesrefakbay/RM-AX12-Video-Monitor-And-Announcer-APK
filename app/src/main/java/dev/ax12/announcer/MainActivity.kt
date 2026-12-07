@@ -115,6 +115,8 @@ class MainActivity : Activity() {
     private var recErrorUntil = 0L
     private var footageHintShown = false
     private var replayPath: FlightPath? = null
+    private var replayOnMap = false                         // the replay runs on the map page: the map and its buttons stay, the 3D view is not used
+    private var replayMapNumbers: Map<String, Double> = emptyMap()
     private lateinit var flight3d: Flight3DView           // the 3D replay: drawn over the backdrop, under the cards
     private var replayStats = FlightStats()               // the replay's own statistics: the live ones are never touched
     private var replayChart = ChartModel()
@@ -1041,7 +1043,7 @@ class MainActivity : Activity() {
 
     /** 20 times a second: NO VIDEO panel, then the rules, statistics, logs and debug panels from the samples the radio thread queued. */
     private var mapCleanShown = false
-    private fun mapClean(): Boolean = mapPageOn && replay == null
+    private fun mapClean(): Boolean = mapPageOn && (replay == null || replayOnMap)       // a replay on the map page is as clean as the live one
 
     private val tick = object : Runnable {
         override fun run() {
@@ -1051,7 +1053,7 @@ class MainActivity : Activity() {
 
             updateRecording()
             if (mapPageOn) {
-                mapPage?.update(flightStats, latestNumbers)
+                if (replay != null && replayOnMap) mapPage?.update(replayStats, replayMapNumbers) else mapPage?.update(flightStats, latestNumbers)
                 if (now - mapPageSince > 3000 && Prefs.bool(this@MainActivity, "mapPageGuard", false)) Prefs.setBool(this@MainActivity, "mapPageGuard", false)      // it has run long enough
             }
             val stale = now - camera.lastFrameMs > 1000 && replay == null && !(mapPageOn && mapPage?.mapFocus == true)       // a replay has its own backdrop
@@ -1678,9 +1680,9 @@ class MainActivity : Activity() {
     private fun startReplay(log: FlightLog, name: String) {
         if (flightStats.armed()) return                                   // flying: the live screen comes first
         if (log.rows < 2) { Toasts.make(this, tr("The log cannot be read: {0}", name), Toast.LENGTH_LONG).show(); return }
-        val fromMapPage = mapPageOn                                         // started from the map page: the replay opens as a map (the top camera over the map)
         stopReplay()
-        if (mapPageOn) mapPage?.suspend(true)                              // the replay covers the screen; the map page comes back after it
+        replayOnMap = mapPageOn && mapPage != null                         // started on the map page: the replay plays there, on the map and with the footage window
+        if (replayOnMap) mapPage?.replayMode(true) else if (mapPageOn) mapPage?.suspend(true)      // otherwise the replay covers the screen and the map page comes back after it
         logViewer.hide()
         settingsPanel.hide()
         mainMenu.hide()
@@ -1692,21 +1694,21 @@ class MainActivity : Activity() {
         shown.started = log.meta("started", "")
         val title = tr("REPLAY") + "  " + LogText.dateTime(shown) + (if (log.meta("aircraft", "").isEmpty()) "" else "  \u00B7  " + log.meta("aircraft", ""))
         replayUi.show(title)
+        replayUi.setOverMap(replayOnMap)
         bindReplayVideo(log)
         extras.replayMode(true)
         val path = FlightPath.build(log)
         replayPath = path
-        if (path.n >= 2) { flight3d.bind(path); flight3d.visibility = View.VISIBLE } else { flight3d.bind(null); flight3d.visibility = View.GONE }
+        if (path.n >= 2 && !replayOnMap) { flight3d.bind(path); flight3d.visibility = View.VISIBLE } else { flight3d.bind(null); flight3d.visibility = View.GONE }
         flight3d.model = Prefs.int(this, "replayModel", 0).coerceIn(0, 1)
         flight3d.trailMode = Prefs.int(this, "replayTrail", Flight3DView.TRAIL_SPEED).coerceIn(0, 2)
         flight3d.fpvTilt = Prefs.int(this, "fpvTilt", 25).coerceIn(-10, 70).toDouble()
-        if (fromMapPage) flight3d.setCamera(Cam3D.TOP)
         flight3d.onFpvTilt = { Prefs.setInt(this, "fpvTilt", it) }
         replayCardsOn = true
         replayUi.setCards(true)
         replayUi.setLoop(false)
-        applyReplayMap()
-        replayUi.set3d(path.n >= 2, flight3d.cameraMode(), flight3d.model, flight3d.trailMode, mapIndexNow(), customMapOk())
+        if (!replayOnMap) applyReplayMap()
+        replayUi.set3d(path.n >= 2 && !replayOnMap, flight3d.cameraMode(), flight3d.model, flight3d.trailMode, mapIndexNow(), customMapOk())
         val times = path.markerTimes()
         replayMarks = times
         val total = log.durationMs().coerceAtLeast(1L).toDouble()
@@ -1733,7 +1735,9 @@ class MainActivity : Activity() {
         if (replay == null) return
         replay = null
         replayPath = null
-        if (mapPageOn) mapPage?.suspend(false)
+        if (replayOnMap) mapPage?.replayMode(false) else if (mapPageOn) mapPage?.suspend(false)
+        replayOnMap = false
+        replayMapNumbers = emptyMap()
         replayVideo.unbind()
         flight3d.bind(null)
         flight3d.visibility = View.GONE
@@ -1817,6 +1821,7 @@ class MainActivity : Activity() {
             if (!replayStats.distanceNow().isNaN()) m["dist"] = replayStats.distanceNow()
         }
         BatteryProfiles.addDerived(m, replayCells)
+        replayMapNumbers = m
         if (sticksEnabled) sticksView.update(m)
         dashboard.updateFast(m, replayTexts)
         if (now - replayTilesLast >= 100) {

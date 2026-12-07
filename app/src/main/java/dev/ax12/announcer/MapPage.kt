@@ -170,6 +170,20 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         try { block() } catch (e: Throwable) { onFail(e) }
     }
 
+    private var replaying = false
+    private var focusBeforeReplay = true
+
+    /**
+     * A replay on this page: the map is the big picture and the live camera window is not shown (the footage of the flight, if there is any,
+     * has its own window). The map and the video go back to what they were when the replay ends.
+     */
+    fun replayMode(on: Boolean) {
+        if (on == replaying) return
+        replaying = on
+        if (on) { focusBeforeReplay = mapFocus; mapFocus = true } else { mapFocus = focusBeforeReplay }
+        guarded { layout() }
+    }
+
     /** A replay covers the screen: the page steps aside and comes back when the replay ends. */
     fun suspend(on: Boolean) {
         suspended = on
@@ -201,6 +215,7 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
             map.setOnClickListener(null)
             map.setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_DOWN) poke(); false }
             video.elevation = dp(4).toFloat()
+            if (replaying) video.visibility = View.INVISIBLE else if (video.visibility == View.INVISIBLE) video.visibility = View.VISIBLE
             video.setOnTouchListener { _, e -> smallTouch(e) { swap(false) } }
             small = video
             smallAspect = 9f / 16f
@@ -219,11 +234,12 @@ class MapPage(private val activity: Activity, private val frame: FrameLayout, pr
         }
         placeSmall()
         border.elevation = dp(5).toFloat()
-        border.visibility = View.VISIBLE
-        grip.visibility = View.VISIBLE
+        border.visibility = if (replaying) View.GONE else View.VISIBLE
+        grip.visibility = if (replaying) View.GONE else View.VISIBLE
     }
 
     private fun restoreVideo() {
+        if (video.visibility == View.INVISIBLE) video.visibility = View.VISIBLE        // hidden only by a replay
         video.layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         video.elevation = 0f
         border.visibility = View.GONE

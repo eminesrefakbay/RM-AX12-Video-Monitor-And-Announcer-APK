@@ -559,9 +559,19 @@ class ReplayOverlay(private val activity: Activity, private val actions: Actions
 
     fun show(title: String) {
         tag.text = title
+        setOverMap(false)
         backdrop.visibility = View.VISIBLE
         tag.visibility = View.VISIBLE
         touch()
+    }
+
+    /**
+     * A replay on the map page: the backdrop is clear and lets the touches through, so that the map and its buttons stay in sight and in use.
+     * (The backdrop stays in the frame because the bar and the rail show and hide with it.)
+     */
+    fun setOverMap(on: Boolean) {
+        backdrop.setBackgroundColor(if (on) Color.TRANSPARENT else 0xFF0B1016.toInt())
+        backdrop.isClickable = !on
     }
 
     private val hideBar = Runnable {

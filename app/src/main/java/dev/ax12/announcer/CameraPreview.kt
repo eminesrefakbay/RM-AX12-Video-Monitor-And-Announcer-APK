@@ -87,12 +87,23 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
             s.perSecond, s.p95Ms, s.maxMs)
     }
 
-    private val retry = Runnable { if (running) reopen() }
+    private val retry = Runnable { if (running) onCameraThread { reopen() } }
+
+    /**
+     * Runs a step of opening or closing the camera on the camera thread. With no video signal the camera service can hold a call for seconds
+     * (opening, listing the cameras, closing); on the main thread that froze the sticks, the cards and the clock until the signal came back.
+     * The SurfaceView mode keeps the main thread, as it must touch the view.
+     */
+    private fun onCameraThread(block: () -> Unit) {
+        val h = handler
+        if (useSurface || h == null || Looper.myLooper() === h.looper) block()
+        else h.post { if (running) block() }
+    }
 
     init {
         view.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(st: SurfaceTexture, w: Int, h: Int) {
-                if (running && !useSurface) openCamera()
+                if (running && !useSurface) onCameraThread { openCamera() }
                 applyTransform()
             }
             override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, w: Int, h: Int) { applyTransform() }
@@ -161,7 +172,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         thread = HandlerThread("camera").also { it.start() }
         handler = Handler(thread!!.looper)
         applyMode()
-        if (useSurface) armSurface() else if (view.isAvailable) openCamera()
+        if (useSurface) armSurface() else if (view.isAvailable) onCameraThread { openCamera() }
     }
 
     fun stop() {
@@ -223,18 +234,20 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
         Prefs.setCameraId(activity, id)
         cameraId = id
         main.removeCallbacks(retry)
-        closeCamera()
-        if (running) reopen()
+        onCameraThread {
+            closeCamera()
+            if (running) reopen()
+        }
     }
 
     /** Open the camera again with the current settings (the video latency lab switches take effect this way). */
     fun restart() {
         main.removeCallbacks(retry)
         recorderFailed = false
-        closeCamera()
+        if (useSurface) closeCamera() else onCameraThread { closeCamera() }
         if (running) {
             applyMode()
-            reopen()
+            onCameraThread { reopen() }
         }
     }
 
