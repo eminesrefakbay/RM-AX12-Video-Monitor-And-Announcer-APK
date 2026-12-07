@@ -22,10 +22,10 @@ concurrency:
 env:
   # RadioMaster's SDK, as published by its maintainers (they also keep the older copy at Radiomaster-RC/RadiomasterAX_SDK).
   SDK_REPO: https://github.com/flyshark2024/rmAxSdk
-  # The SDK version this app is built and tested against (commit of 27 Nov 2026, the first with initialize(path, port, baudRate)). A newer one is adopted on purpose, by changing this line.
-  SDK_COMMIT: 82a9e4570a1c8f3782e2a886c93174575782478b
-  # In that commit the new library is the dated file; its internal name (SONAME) is still librmAxSdk1.so, so it is copied under that name.
-  SDK_LIB_FILE: librmAxSdk1.20261127.so
+  # The SDK version this app is built and tested against (commit of 7 Dec 2026; it has initialize(path, port, baudRate), first added on 27 Nov 2026). A newer one is adopted on purpose, by changing this line.
+  SDK_COMMIT: 873c92b724030e4bd82c03a9c7596045118c9104
+  # In that commit the library is the dated file; its internal name (SONAME) is still librmAxSdk1.so, so it is copied under that name.
+  SDK_LIB_FILE: librmAxSdk1.20261207.so
   # a stable build: a pushed v* tag, or this workflow started by hand with a release tag
   IS_STABLE: ${{ startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != '') }}
 
