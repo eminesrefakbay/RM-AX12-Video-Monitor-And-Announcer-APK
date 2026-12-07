@@ -1678,6 +1678,7 @@ class MainActivity : Activity() {
     private fun startReplay(log: FlightLog, name: String) {
         if (flightStats.armed()) return                                   // flying: the live screen comes first
         if (log.rows < 2) { Toasts.make(this, tr("The log cannot be read: {0}", name), Toast.LENGTH_LONG).show(); return }
+        val fromMapPage = mapPageOn                                         // started from the map page: the replay opens as a map (the top camera over the map)
         stopReplay()
         if (mapPageOn) mapPage?.suspend(true)                              // the replay covers the screen; the map page comes back after it
         logViewer.hide()
@@ -1699,6 +1700,7 @@ class MainActivity : Activity() {
         flight3d.model = Prefs.int(this, "replayModel", 0).coerceIn(0, 1)
         flight3d.trailMode = Prefs.int(this, "replayTrail", Flight3DView.TRAIL_SPEED).coerceIn(0, 2)
         flight3d.fpvTilt = Prefs.int(this, "fpvTilt", 25).coerceIn(-10, 70).toDouble()
+        if (fromMapPage) flight3d.setCamera(Cam3D.TOP)
         flight3d.onFpvTilt = { Prefs.setInt(this, "fpvTilt", it) }
         replayCardsOn = true
         replayUi.setCards(true)
