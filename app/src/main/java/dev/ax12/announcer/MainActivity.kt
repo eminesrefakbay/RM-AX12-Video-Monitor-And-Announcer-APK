@@ -106,6 +106,7 @@ class MainActivity : Activity() {
     private lateinit var recDot: View
     private lateinit var recPill: TextView
     private lateinit var replayVideo: ReplayVideo           // the footage of a logged flight, in a small window of the replay
+    private var footageToken = 0                            // numbers the searches for footage: only the latest one may open it
     private var mapPage: MapPage? = null                   // the third page: the live map and the video, one large and one small
     private var mapPageOn = false
     private var mapPageSince = 0L
@@ -827,19 +828,31 @@ class MainActivity : Activity() {
         }
     }
 
-    /** The recorded video of a logged flight, if there is one: the replay position plus this offset is where to look in it. */
+    /**
+     * The recorded video of a logged flight, if there is one: the replay position plus this offset is where to look in it.
+     * Reading the length of each candidate video means opening files on the SD card, so the search runs on a thread of its own and the footage
+     * window appears a moment after the replay starts. A result that arrives after the replay was left or another was started is dropped.
+     */
     private fun bindReplayVideo(log: FlightLog) {
         replayVideo.unbind()
+        val token = ++footageToken
         val startMs = log.metaNumber("started_ms", Double.NaN)
         if (startMs.isNaN()) return
-        val found: RecordingStore.Match = (try {
-            RecordingStore.find(logDir, startMs.toLong(), log.durationMs(), RecordingStore.Duration { f -> videoLength(f) })
-        } catch (e: Exception) { null }) ?: return
-        replayVideo.bind(found.file, RecordingStore.offsetMs(startMs.toLong(), found.startMs))
-        if (!footageHintShown) {
-            footageHintShown = true
-            Toasts.make(this, tr("Your footage of this flight plays in a small window. Drag it to move it; the buttons under it change its size and its timing."), Toast.LENGTH_LONG).show()
-        }
+        val dir = logDir
+        val durationMs = log.durationMs()
+        Thread {
+            val found: RecordingStore.Match? = try {
+                RecordingStore.find(dir, startMs.toLong(), durationMs, RecordingStore.Duration { f -> videoLength(f) })
+            } catch (e: Exception) { null }
+            if (found != null) runOnUiThread {
+                if (isFinishing || token != footageToken || replay == null) return@runOnUiThread
+                replayVideo.bind(found.file, RecordingStore.offsetMs(startMs.toLong(), found.startMs))
+                if (!footageHintShown) {
+                    footageHintShown = true
+                    Toasts.make(this, tr("Your footage of this flight plays in a small window. Drag it to move it; the buttons under it change its size and its timing."), Toast.LENGTH_LONG).show()
+                }
+            }
+        }.also { it.isDaemon = true; it.name = "ax-footage" }.start()
     }
 
     private fun videoLength(f: File): Long {
@@ -1198,19 +1211,25 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ menu
 
+    /** The camera service can hold the question for seconds when no video signal is connected, so it is asked on a thread of its own, not on the screen's. */
     private fun chooseCamera() {
-        val list = camera.listCameras()
-        if (list.isEmpty()) {
-            Toasts.make(this, tr("Android lists no cameras"), Toast.LENGTH_LONG).show()
-            return
-        }
-        val names = Array(list.size) { list[it].second }
-        Immersive.show(
-            Sunlight.builder(this)
-                .setTitle(tr("Choose the HDMI camera"))
-                .setItems(names) { _, which -> camera.select(list[which].first) }
-                .create()
-        )
+        Thread {
+            val list = try { camera.listCameras() } catch (e: Exception) { emptyList() }
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                if (list.isEmpty()) {
+                    Toasts.make(this, tr("Android lists no cameras"), Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+                val names = Array(list.size) { list[it].second }
+                Immersive.show(
+                    Sunlight.builder(this)
+                        .setTitle(tr("Choose the HDMI camera"))
+                        .setItems(names) { _, which -> camera.select(list[which].first) }
+                        .create()
+                )
+            }
+        }.also { it.isDaemon = true; it.name = "ax-camera-list" }.start()
     }
 
     private fun setTestVisible(on: Boolean) {
@@ -1738,6 +1757,7 @@ class MainActivity : Activity() {
         if (replayOnMap) mapPage?.replayMode(false) else if (mapPageOn) mapPage?.suspend(false)
         replayOnMap = false
         replayMapNumbers = emptyMap()
+        footageToken++                                                    // a search for footage that is still running must not open it now
         replayVideo.unbind()
         flight3d.bind(null)
         flight3d.visibility = View.GONE

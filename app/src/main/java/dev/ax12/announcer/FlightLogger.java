@@ -212,6 +212,8 @@ public final class FlightLogger {
     /** Lines go into a queue; one thread writes them, and flushes about once a second, so a crash costs a second at most. */
     static final class Sink implements Runnable {
         private final BlockingQueue<String> queue;
+        /** Queued by close() behind the last row; compared by identity, so no row can be mistaken for it. */
+        private static final String END = new String("end of log");
         private final BufferedWriter out;
         private final Thread thread;
         private final boolean started;
@@ -240,8 +242,14 @@ public final class FlightLogger {
             footer = footerLine;
             closing = true;
             if (!started) { drainHere(); closeOut(); return; }
+            long deadline = System.nanoTime() + 600_000_000L;
             try {
-                thread.join(600);
+                // The writer sleeps in poll() for up to 300 ms; an end marker at the back of the queue wakes it at once, so a disarm
+                // does not hold the screen up. With a full queue (slow storage) the marker waits a moment for room; failing that the writer
+                // still notices "closing" when it has caught up.
+                queue.offer(END, 150, TimeUnit.MILLISECONDS);
+                long left = Math.max(1, (deadline - System.nanoTime()) / 1_000_000L);
+                thread.join(left);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -272,6 +280,7 @@ public final class FlightLogger {
             try {
                 while (true) {
                     String s = queue.poll(300, TimeUnit.MILLISECONDS);
+                    if (s == END) break;                        // close() queued the end marker: every row before it has been written
                     if (s != null) { out.write(s); out.write('\n'); }
                     else if (closing) break;                    // closing and nothing left to write
                     long now = System.currentTimeMillis();

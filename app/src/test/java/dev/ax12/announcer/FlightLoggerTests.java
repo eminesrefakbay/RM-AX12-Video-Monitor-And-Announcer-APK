@@ -203,6 +203,29 @@ public class FlightLoggerTests {
         check(logs(d).size() == 1 && logs(d).get(0).getName().matches("AX-HUD_[0-9_-]+_Myquadv2\\.csv"), "odd characters stay out of the file name: " + logs(d));
         rm(d);
 
+        // ---------- disarming does not hold the caller up (the writer is woken at once, not after its 300 ms wait) ----------
+        long worst = 0;
+        boolean allComplete = true;
+        for (int trial = 0; trial < 6; trial++) {
+            d = tmp();
+            lg = new FlightLogger(d, WALL, META);
+            lg.configure(true, 3, Arrays.asList("ch1", "vbat", "gps_lat", "fm"), 1);
+            t = run(lg, 0, 400, 20, true);
+            Thread.sleep(37L * trial);                                   // the disarm falls at a different moment of the writer's wait each time
+            long c0 = System.nanoTime();
+            lg.update(t, false, nums(1000, 0, 0, 0), new HashMap<String, String>());
+            worst = Math.max(worst, (System.nanoTime() - c0) / 1_000_000);
+            List<File> made = logs(d);
+            if (made.size() != 1) { allComplete = false; }
+            else {
+                FlightLog done = LogFormat.readFile(made.get(0), 1_000_000);
+                if (done.rows != lg.rows() || done.rows == 0 || done.end.isEmpty()) allComplete = false;     // every row and the footer are in the file
+            }
+            rm(d);
+        }
+        check(worst < 120, "disarming (closing the log) takes " + worst + " ms at worst, not up to 300 ms");
+        check(allComplete, "and the file is still complete: all rows and the end line");
+
         System.out.println(checks + " checks, " + failures + " failures");
         System.exit(failures == 0 ? 0 : 1);
     }

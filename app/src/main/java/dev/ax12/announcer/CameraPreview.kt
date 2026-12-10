@@ -42,23 +42,24 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
 
     private val manager = activity.getSystemService(Context.CAMERA_SERVICE) as CameraManager
     private val main = Handler(Looper.getMainLooper())
-    private var thread: HandlerThread? = null
-    private var handler: Handler? = null
-    private var device: CameraDevice? = null
-    private var session: CameraCaptureSession? = null
+    // Opening and closing the camera runs on the camera thread (see onCameraThread), the callbacks and start/stop on the main thread: what they share is volatile.
+    @Volatile private var thread: HandlerThread? = null
+    @Volatile private var handler: Handler? = null
+    @Volatile private var device: CameraDevice? = null
+    @Volatile private var session: CameraCaptureSession? = null
     @Volatile private var running = false
-    private var stopping = false
-    private var restartAfterStop = false
-    private var bufW = 1920
-    private var bufH = 1080
+    @Volatile private var stopping = false
+    @Volatile private var restartAfterStop = false
+    @Volatile private var bufW = 1920
+    @Volatile private var bufH = 1080
     @Volatile private var opening = false
 
     /**
      * "Video latency lab": show the video on a SurfaceView, like the stock app, instead of the TextureView. The camera then
      * writes straight into a layer the display hardware composes, with no copy by the GPU. Chosen at the start of the video.
      */
-    private var useSurface = false
-    private var surfaceArmed = false
+    @Volatile private var useSurface = false
+    @Volatile private var surfaceArmed = false
 
     @Volatile var lastFrameMs = 0L
         private set
@@ -70,7 +71,7 @@ class CameraPreview(private val activity: Activity, private val view: TextureVie
 
     var rotation: Int = Prefs.rotation(activity)
         private set
-    var cameraId: String? = Prefs.cameraId(activity)
+    @Volatile var cameraId: String? = Prefs.cameraId(activity)
         private set
 
     /** false = fit (keep the picture's own shape); true = stretch to fill the view.

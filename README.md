@@ -15,11 +15,17 @@
 * has a second page, the **dashboard**: cards only and no video, with an artificial horizon, a compass, value cards, radar, charts and sticks, for goggles or a second pair of eyes;
 * can **record every flight** to a CSV file (off by default) and **replay** it on the radio: radar, sticks, channel bars and charts, and a smooth **3D view** of the flight (new in 1.13);
 * starts a new user in a **setup wizard** (language, picture, radio link, aircraft and battery, arm switch found by flipping it, voice), skippable and runnable again from Settings;
-* has a third page, **Map + video**: a live map with your track and the video together, one large and one small, a tap swaps them;
+* has a third page, **Map + video**: a live map with your track and the video together, one large and one small, a tap swaps them; a flight replay started there plays on the map;
 * can **record the video** (a test option, off by default) and play it in a small window of the 3D replay, in step with the flight;
 * only **reads** from the radio. It never writes a setting.
 
 ## What's new
+
+**1.17.7 (next release): replay on the map page, and no freezes without video**
+
+* **Replay on the Map + video page.** Start a replay while that page is showing and it plays there: the map shows the replayed aircraft with its track, the replay bar controls it as usual, and the footage window plays your recording. Other pages still open the 3D view. See [Map + video](#map--video-a-third-page).
+* **No freeze without a video signal.** Opening, listing and closing the camera now run on the camera thread, so the sticks and cards keep working when no HDMI signal comes (camera error 2).
+* **Disarming no longer holds the screen up** (the log writer is woken at once), and **the replay starts at once**: the search for the recording runs in the background.
 
 **1.17.6: video recording and the Map + video page**
 
@@ -95,8 +101,8 @@ controllers are **untested**. The APK `ax-hud.apk` (with the serial-lock patch, 
 
 | Part | State |
 | --- | --- |
-| Rules, text templates, warnings, CRSF parser, scaler, overlays, files, updater and translations (plain Java) | 2,546 automated checks pass |
-| Native bridge core (C++, fake SDK, also under thread and address sanitizers) | 74 checks pass |
+| Rules, text templates, warnings, CRSF parser, scaler, overlays, files, updater and translations (plain Java) | 2,513 automated checks pass |
+| Native bridge core (C++, fake SDK, also under thread and address sanitizers) | 87 checks pass |
 | Camera, layout, speech, JNI glue, Gradle/NDK build | built by CI, used on the radio |
 
 ## Languages
@@ -308,9 +314,10 @@ The app has three main pages: the **video** page, the **Dashboard** and **Map + 
 * **The map.** It is the same map as under the 3D replay (street, satellite or terrain, Settings > Display), north up, with your track, the aircraft arrow, home and range rings (circles at fixed distances from home, so you can see how far out the aircraft is). It can be dragged and pinched, and the chips *Home* and *Height* sit at the top.
 * **Buttons.** With the map large: the kind of map, *Save this area for offline* (about 1.5 km around the view, from a wide view down to the sharpest zoom, up to 1200 tiles, into the cache the replay map uses), *Follow aircraft*, *Show home*, *Range rings* and zoom. They fade away after five seconds without a touch; touch the map to bring them back.
 * **Download a map area before the flight.** *Download area...* on the map page (and Settings > Display > *Download a map area...*) takes a centre typed or pasted as `36.8121, 34.6415` (decimal comma, N/S/E/W letters and `;` also work; *Use the map center* fills it from the map), a radius of 0.2 to 10 km and the sharpest zoom (12 to the most the map type has, 16 by default). It shows the number of tiles and about how many MB before anything is fetched, then downloads one tile at a time from the widest zoom to the sharpest, with a Cancel button; a stopped download still leaves a usable map. At most 3000 tiles at once: the public tile servers ask for no bulk downloading and the cache keeps about 80 MB. Tiles that are already on the radio are skipped. Without a GPS position the map shows the area downloaded last (or the centre typed with *Show on the map*) and remembers it; the first GPS fix then takes the view over. The logic is in `MapDownload.java`, tested by `MapDownloadTests`.
+* **Replay here.** Start a replay (Settings > Flight logs > *Flight logs: list, replay and delete*) while this page is showing and it plays on the map: the aircraft and the track flown so far, the replay bar at the bottom (play, pause, speed, scrub), and the footage window if the flight was recorded. The page keeps its clean look (no cards or sticks) and the live camera window is hidden until the replay ends. The 3D view and its camera buttons are not used here.
 * **Works before arming.** As soon as the telemetry has a GPS fix (5 or more satellites) the map shows tiles and the aircraft. The home point, range rings and track begin when the flight starts (arming).
 * **A clean picture.** On this page the cards, sticks, warning bar and approval-window chip stay away. The spoken warnings go on, and the link-loss and return-reserve cards still appear because they are safety alerts.
-* **Limits.** The small map is north up only; the video latency lab's *SurfaceView* option cannot be shown on this page (the video window stays black; the video page works as before); a replay covers the page and it returns when the replay ends. Without a network only tiles already in the cache are shown, so save the area at home or at the field first. If the page ever fails, it switches itself off, says why (the full error is in Diagnostics), and a crash while it was starting keeps it off at the next start.
+* **Limits.** The small map is north up only; the video latency lab's *SurfaceView* option cannot be shown on this page (the video window stays black; the video page works as before); a replay started from another page covers the screen with the 3D view (one started here plays on the map). Without a network only tiles already in the cache are shown, so save the area at home or at the field first. If the page ever fails, it switches itself off, says why (the full error is in Diagnostics), and a crash while it was starting keeps it off at the next start.
 
 ## Video recording (test)
 
@@ -701,7 +708,7 @@ Settings > Diagnostics > Test channels shows 16 sliders (1000..2000 us). Move ch
 ```
 mkdir -p out
 javac -d out app/src/main/java/dev/ax12/announcer/*.java app/src/test/java/dev/ax12/announcer/*.java
-for t in RuleEngineTest ExtraTests RuleTextTests RulesFileTests TimingStatsTests OverlayTests AuxBarsTests FlightTests UpdateTests BatteryTests SettingsFileTests AircraftTests ChartTests LayoutTests AboutTests StartupTests SdkThreadTests AppVisibilityTests LookTests PolishTests LicenseTests FirstRunTests LanguageFitTests CheckCardTests LogFormatTests FlightLoggerTests LogStoreTests ReplayTests RecordingTests MapPageTests MapDownloadTests WizardTests LogTextTests DashboardTests PositionTests WindowTests PackTests SunlightTests DiagTests FontTests ShapeTests SplashTests I18nTests; do
+for t in RuleEngineTest ExtraTests RuleTextTests RulesFileTests TimingStatsTests OverlayTests AuxBarsTests FlightTests UpdateTests BatteryTests SettingsFileTests AircraftTests ChartTests LayoutTests AboutTests StartupTests SdkThreadTests AppVisibilityTests LookTests PolishTests LicenseTests FirstRunTests LanguageFitTests CheckCardTests LogFormatTests FlightLoggerTests LogStoreTests ReplayTests RecordingTests MapPageTests MapDownloadTests WizardTests LogTextTests DashboardTests PositionTests WindowTests PackTests SunlightTests DiagTests FontTests ShapeTests SplashTests ScreenshotTests DocsTests SettingsTabsTests LogReadingTests TrackerProtocolTests I18nTests Flight3DTests; do
   java -cp out dev.ax12.announcer.$t
 done
 # native core (needs the SDK headers in sdk-src/include/rmAxSdk1):
